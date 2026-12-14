@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Carrier Bag Theory of Personas</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--blue:#0000EE;--grey:#999;--panel:#f0f0f0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Courier New",Courier,monospace;font-size:14px;line-height:1.4;color:#000;background:#fff}
+a{color:#000;text-decoration:none;cursor:pointer}
+a:hover,a.current{color:var(--blue);text-decoration:underline}
+.text-page a{text-decoration:underline}
+button{font:inherit;color:inherit}
+input,select,textarea{font:inherit;font-size:13px;color:#000;background:#fff;border:1px solid #000;border-radius:0;padding:3px 5px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--blue);outline-offset:0}
+input[type=range]{accent-color:#000;padding:0;border:0;background:none}
+input[type=checkbox]{accent-color:#000;margin:0 6px 0 0}
+[hidden]{display:none!important}
+
+/* menu */
+.menu{height:44px;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:center;position:relative;background:#fff}
+.brand{position:absolute;left:16px;font-weight:bold}
+.sep{margin:0 12px}
+
+/* text buttons */
+.tbtn{background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.tbtn:hover:not(:disabled){color:var(--blue);text-decoration:underline}
+.tbtn:disabled{color:var(--grey);cursor:default}
+.muted{color:#777}
+.small{font-size:12px}
+.info{cursor:help;font-size:12px;margin-left:3px;font-weight:normal}
+.info:hover{color:var(--blue)}
+
+/* upload */
+.upload-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
+.upload-title{font-size:22px;font-weight:bold}
+.drop{width:min(540px,90vw);height:270px;border:1px dashed #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.drop:hover,.drop.over{color:var(--blue);border-color:var(--blue)}
+.drop:hover svg *,.drop.over svg *{stroke:var(--blue)}
+.upload-err{color:#c00;min-height:1.4em;margin:0}
+
+/* network page */
+.split{display:flex;height:calc(100vh - 45px)}
+.graph-area{flex:0 0 61.8%;position:relative;border-right:1px solid #000;overflow:hidden;background:#fff}
+#graph{display:block;width:100%;height:100%;user-select:none}
+.legend{position:absolute;top:10px;left:12px;font-size:12px;background:#fff;line-height:1.7;pointer-events:none}
+.legend svg{vertical-align:middle;margin-right:4px}
+.zoom-ctrl{position:absolute;left:12px;bottom:10px;display:flex;gap:12px;background:#fff;font-size:13px}
+.empty-graph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#777;pointer-events:none;text-align:center;padding:30px}
+.panel{flex:1 1 38.2%;min-width:0;background:var(--panel);display:flex;flex-direction:column}
+.tabs{display:flex;border-bottom:1px solid #000;flex:none}
+.tab{flex:1;background:none;border:0;border-right:1px solid #000;padding:10px 2px;cursor:pointer;text-align:center;font-size:13px;white-space:nowrap}
+.tab:last-child{border-right:0}
+.tab:hover{color:var(--blue);text-decoration:underline}
+.tab.active{color:var(--blue);text-decoration:underline;background:#fff}
+.tab-body{flex:1;overflow-y:auto}
+.sec{padding:14px 16px;border-bottom:1px solid #000}
+.sec:last-child{border-bottom:0}
+.sec-title{font-weight:bold}
+.sub-title{margin:16px 0 6px}
+.hint{color:#555;font-size:12.5px;margin:6px 0 4px}
+.edit-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.edit-btns{display:flex;gap:12px;flex-wrap:wrap}
+.list{margin-top:8px;max-height:340px;overflow-y:auto}
+.row-item{padding:2px 0;cursor:pointer;display:flex;gap:8px;align-items:center}
+.row-item:hover .nm,.row-item.sel .nm{color:var(--blue);text-decoration:underline}
+.swatch{display:inline-block;width:26px;flex:none}
+.field{display:flex;align-items:center;gap:10px;margin:7px 0}
+.field>label{flex:0 0 136px}
+.field>input:not([type=checkbox]):not([type=range]),.field>.chipbox,.field>select{flex:1;min-width:0}
+.field>input[type=range]{flex:1}
+.chipbox{border:1px solid #000;background:#fff;display:flex;flex-wrap:wrap;gap:4px;padding:3px;align-items:center}
+.chipbox input{border:0;flex:1;min-width:140px;padding:2px}
+.chipbox input:focus{outline:none}
+.chip{border:1px solid #000;padding:0 4px;font-size:12px;white-space:nowrap;background:#fff}
+.chip .tbtn{margin-left:4px}
+.dropzone{border:1px solid #000;background:#fff;min-height:46px;max-height:380px;overflow-y:auto;padding:3px 0}
+.dropzone.bag{max-height:300px}
+.dropzone.over{outline:2px solid var(--blue)}
+.dz-empty{color:#999;padding:8px;font-size:12.5px}
+.trait-item{display:flex;gap:8px;padding:2px 6px;align-items:baseline;font-size:13px;cursor:text}
+.grip{cursor:grab;color:#999;user-select:none;flex:none}
+.grip:hover{color:var(--blue)}
+.row-item .grip{font-size:12px}
+.row-item.fuse-target{outline:2px dashed var(--blue);outline-offset:2px}
+.used{font-size:11px;color:#777;white-space:nowrap;cursor:help}
+.big-btn{border:1px solid #000;background:#fff;padding:8px 14px;cursor:pointer;font:inherit}
+.big-btn:hover{color:var(--blue);border-color:var(--blue)}
+.trait-item:hover .txt{color:var(--blue)}
+.trait-item .txt{flex:1}
+.trait-item.have{color:#aaa}
+.trait-item.have .tbtn{visibility:hidden}
+.trait-item.conflict .txt{color:#999}
+.tag{font-size:11px;color:#777;white-space:nowrap}
+.bag-tools{display:flex;gap:8px;margin-bottom:6px}
+.bag-tools input{flex:1;min-width:0}
+.bag-tools select{max-width:45%}
+.bag-add{display:flex;gap:8px;margin-top:6px;align-items:center}
+.bag-add input{flex:1;min-width:0}
+textarea.autogrow{display:block;width:100%;min-height:72px;max-height:320px;resize:none;overflow-y:hidden;line-height:1.4}
+.ed-foot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;gap:10px}
+.dirty{color:var(--blue);font-size:12.5px}
+.check{display:flex;align-items:center;margin:8px 0;cursor:pointer}
+.check.disabled{color:var(--grey);cursor:default}
+.indent{margin-left:22px}
+.indent.disabled{color:var(--grey)}
+.tree{list-style:none;margin:8px 0 0;padding:0}
+.tree li{white-space:pre-wrap}
+.mname{cursor:help}
+.mname:hover{color:var(--blue);text-decoration:underline}
+.val{font-weight:bold}
+
+/* graph */
+.links line{stroke-linecap:round}
+.links line.hover{stroke:var(--blue)!important}
+.links line.sel{stroke-dasharray:8 5}
+.links line.faded{opacity:.12}
+.node circle{fill:#fff;stroke:#000}
+.node text{font-size:11px;text-anchor:middle;pointer-events:none;fill:#000}
+.node:hover circle,.node.sel circle,.node.target circle{stroke:var(--blue)}
+.node:hover text,.node.sel text,.node.target text{fill:var(--blue)}
+.node.faded{opacity:.18}
+.mode-characters .node{cursor:pointer}
+.mode-relationships .node{cursor:crosshair}
+.mode-analysis .node{cursor:grab}
+line.tmp{stroke:var(--blue);stroke-width:2;stroke-dasharray:5 4;pointer-events:none}
+
+/* tooltip with V pointer */
+.tip{position:fixed;z-index:80;background:#fff;border:1px solid #000;padding:6px 9px;max-width:340px;font-size:12.5px;pointer-events:none;display:none;white-space:pre-line;line-height:1.35}
+.tip::before,.tip::after{content:"";position:absolute;left:var(--px,50%);transform:translateX(-50%);border:8px solid transparent}
+.tip::before{top:100%;border-top-color:#000}
+.tip::after{top:calc(100% - 1.5px);border-top-color:#fff}
+.tip.below::before{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#000}
+.tip.below::after{top:auto;bottom:calc(100% - 1.5px);border-top-color:transparent;border-bottom-color:#fff}
+.tip b{font-weight:bold}
+
+/* modal */
+.modal-back{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:70}
+.modal{background:#fff;border:1px solid #000;padding:18px 20px;width:min(480px,92vw);max-height:88vh;overflow:auto}
+.modal-text{margin:12px 0 4px}
+.modal-btns{display:flex;justify-content:flex-end;gap:16px;margin-top:18px;flex-wrap:wrap}
+.toast{position:fixed;left:calc(61.8% - 300px);bottom:10px;z-index:60;background:#fff;border:1px solid #000;padding:5px 8px;font-size:12.5px}
+
+/* hero dropdown */
+.hero{position:relative;display:inline-block}
+.hero-menu{position:absolute;top:calc(100% + 13px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid #000;z-index:65;min-width:210px;text-align:left}
+.hero-menu a{display:block;padding:7px 12px;white-space:nowrap}
+.hero-menu a+a{border-top:1px solid #000}
+.hero-menu .small{display:block;color:#777;font-size:11.5px}
+.hero-menu a:hover .small{color:var(--blue)}
+
+/* steckbrief sections */
+.sect-h{font-size:11.5px;font-weight:bold;letter-spacing:.04em;padding:6px 6px 1px;color:#000}
+.sect-h .muted{font-weight:normal}
+.sect-empty{color:#bbb;padding:0 6px 2px 14px;font-size:12.5px}
+.grp{font-weight:bold;margin:16px 0 4px;border-bottom:1px solid #000;padding-bottom:2px}
+.legend .lg-title{font-weight:bold}
+.legend .lg-note{color:#555}
+
+/* editor table */
+.table-area{flex:0 0 61.8%;border-right:1px solid #000;display:flex;flex-direction:column;min-width:0;background:#fff}
+.table-tools{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #000;flex:none}
+.table-tools input{flex:1;min-width:0}
+.table-wrap{flex:1;overflow:auto}
+table.grid{border-collapse:collapse;width:100%;font-size:12.5px}
+table.grid th{position:sticky;top:0;background:#fff;text-align:left;font-weight:bold;border-bottom:1px solid #000;padding:6px 8px;cursor:pointer;white-space:nowrap;z-index:1}
+table.grid th:hover{color:var(--blue);text-decoration:underline}
+table.grid td{padding:3px 8px;vertical-align:top;border-bottom:1px solid #e4e4e4}
+table.grid tr.row{cursor:pointer}
+table.grid tr.row:hover td,table.grid tr.row.sel td{color:var(--blue)}
+table.grid tr.row.sel td{text-decoration:underline}
+table.grid td.num{text-align:right;white-space:nowrap}
+table.grid td.id{color:#777;white-space:nowrap}
+.side-empty{color:#555;font-size:13px}
+.side-empty .tree{margin-top:10px}
+.mini-list{max-height:180px;overflow:auto;margin-top:4px}
+
+/* help page */
+.text-page{max-width:780px;margin:0 auto;padding:30px 24px 90px;line-height:1.5}
+.text-page h1{font-size:19px;margin:0 0 12px}
+.text-page h2{font-size:15px;margin:38px 0 8px;border-bottom:1px solid #000;padding-bottom:4px}
+.text-page h3{font-size:14px;margin:20px 0 4px}
+.lay,.pro{margin:6px 0 10px}
+.lay::before{content:"[in plain words] ";font-weight:bold}
+.pro{padding-left:12px;border-left:1px solid #000}
+.pro::before{content:"[precisely] ";font-weight:bold}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+.text-page table{border-collapse:collapse;width:100%;font-size:12.5px;margin:10px 0}
+.text-page td,.text-page th{border:1px solid #000;padding:4px 6px;vertical-align:top;text-align:left}
+.text-page pre{border:1px solid #000;padding:8px 10px;overflow-x:auto;font-size:12px;line-height:1.4}
+.text-page code{font-family:inherit;background:#f0f0f0;padding:0 2px}
+</style>
+</head>
+<body>
+
+<nav class="menu" id="menu" hidden>
+  <span class="brand">The Carrier Bag Theory of Personas</span>
+  <span>
+    <a href="#network" id="m-network">network</a><span class="sep">|</span><a href="#editor" id="m-editor" title="all traits, sections, characters and relationships as tables">editor</a><span class="sep">|</span><a href="#help" id="m-help" title="how everything works">?</a><span class="sep">|</span><span class="hero"><a id="m-hero" title="shortcuts">hero ▾</a><span class="hero-menu" id="hero-menu" hidden>
+      <a data-hero="full">full reset<span class="small">back to the very start, new upload</span></a>
+      <a data-hero="choices">choices reset<span class="small">same csv, no characters or relationships</span></a>
+      <a data-hero="batch">create batch<span class="small">add a random group of people</span></a>
+    </span></span><span class="sep">|</span><span class="hero"><a id="m-download" title="download your work">download ▾</a><span class="hero-menu" id="dl-menu" hidden>
+      <a data-dl="csv">csv<span class="small">everything, to edit and upload again</span></a>
+      <a data-dl="pdf">pdf report<span class="small">readable overview to print or save as pdf</span></a>
+    </span></span>
+  </span>
+</nav>
+
+<!-- 0. upload -->
+<main id="view-upload" class="upload-page" hidden>
+  <div class="upload-title">The Carrier Bag Theory of Personas</div>
+  <label class="drop" id="drop">
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M10 40 V54 H54 V40"/><path d="M32 44 V12"/><path d="M20 24 L32 12 L44 24"/>
+    </svg>
+    <div>drag and drop a .csv file here</div>
+    <div class="muted">or click to choose one</div>
+    <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+  </label>
+  <div class="small" style="max-width:540px">a sheet of traits, one per row. it can also hold markers (countries, contradictions), characters and relationships. <a href="#help-csv" style="text-decoration:underline">csv conventions</a></div>
+  <div class="muted small">or</div>
+  <button class="big-btn" id="start-empty" type="button">start from scratch, without a spreadsheet</button>
+  <p class="upload-err" id="upload-err"></p>
+</main>
+
+<!-- 1. network -->
+<main id="view-network" class="split" hidden>
+  <section class="graph-area" id="graph-area">
+    <svg id="graph"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="empty-graph" id="empty-graph" hidden></div>
+    <div class="zoom-ctrl">
+      <button class="tbtn" id="zoom-in" title="zoom in">[+]</button>
+      <button class="tbtn" id="zoom-out" title="zoom out">[−]</button>
+      <button class="tbtn" id="zoom-reset" title="back to the whole network">[reset zoom]</button>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="tabs" id="ntabs">
+      <button class="tab" data-tab="characters">[A. characters]</button>
+      <button class="tab" data-tab="relationships">[B. relationships]</button>
+      <button class="tab" data-tab="analysis">[C. network analysis]</button>
+    </div>
+    <div class="tab-body" id="tab-body"></div>
+  </aside>
+</main>
+
+<main id="view-editor" class="split" hidden>
+  <section class="table-area">
+    <div class="tabs" id="etabs">
+      <button class="tab" data-tab="traits">[traits]</button>
+      <button class="tab" data-tab="sections">[sections]</button>
+      <button class="tab" data-tab="characters">[characters]</button>
+      <button class="tab" data-tab="relationships">[relationships]</button>
+      <button class="tab" data-tab="chapters">[chapters]</button>
+      <button class="tab" data-tab="threads">[threads]</button>
+      <button class="tab" data-tab="scenes">[scenes]</button>
+    </div>
+    <div class="table-tools">
+      <input id="q" placeholder="search this table" autocomplete="off">
+      <span class="muted small" id="count"></span>
+      <button class="tbtn" id="new-row">[+ new]</button>
+    </div>
+    <div class="table-wrap" id="table-wrap"></div>
+  </section>
+  <aside class="panel"><div class="tab-body" id="side"></div></aside>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- 2. help -->
+<main id="view-help" class="text-page" hidden>
+  <h1>The Carrier Bag Theory of Personas</h1>
+  <p>A tool for building composite characters for an autobiographical or fictional story. You start with a bag of loose traits (things you noticed, heard or lived), pick from it to assemble people, connect those people, and read the result as a network. The title borrows from Ursula K. Le Guin’s essay “The Carrier Bag Theory of Fiction”: a story as a bag that holds many things together, rather than one arrow-shaped plot about a hero. Here the “hero” is only a menu of quick, drastic shortcuts.</p>
+  <p>The layout and the network analysis are adapted from Andrea Garcia Massukado’s <a href="https://think-pudding.vercel.app/network.html" target="_blank" rel="noopener">Marvel network</a>, made for a Digital Humanities tutorial at Minerva University on small-world networks.</p>
+  <p class="small">Every topic below is explained twice: <b>[in plain words]</b> for anyone, then <b>[precisely]</b> for people who want the exact rules.</p>
+  <p class="toc small">
+    <a data-jump="h-bag">1. the bag</a> · <a data-jump="h-sect">2. sections: core to periphery</a> · <a data-jump="h-char">3. characters</a> · <a data-jump="h-rel">4. relationships</a> · <a data-jump="h-ana">5. network analysis</a> · <a data-jump="h-hero">6. hero: shortcuts and batches</a> · <a data-jump="h-edit">7. editor</a> · <a data-jump="h-bar">8. saving</a> · <a data-jump="h-csv">9. csv conventions</a>
+  </p>
+
+  <h2 id="h-bag">1. the bag (uploading a file, or starting from scratch)</h2>
+  <p class="lay">Everything starts from “the bag”, the shared pool of traits every character is built from. Usually it comes from one spreadsheet saved as .csv; the simplest version is a single column with one trait per row. Drop it on the first page. Without a spreadsheet, press <b>start from scratch</b>: the bag starts empty, with the seven profile sections ready, and you write traits as you go, while editing a character or in <b>editor</b> → [traits].</p>
+  <p class="pro">The file is read in your browser; nothing is uploaded anywhere. A header row switches on extra columns (section 9). Without a recognisable header, the file is read as a plain list: the first non-empty cell of each row is one trait. Identical traits (ignoring case and spacing) are merged. After loading, a short report says what was found and what was skipped. All text on the site (traits, profiles, tables, this page) can be selected and copied; to move a trait, drag it by its ⠿ handle.</p>
+
+  <h2 id="h-sect">2. sections: from core to periphery</h2>
+  <p class="lay">Not all traits weigh the same. “Grew up with civil war” defines a person; “chews gum all the time” is texture. So every trait belongs to one section of a profile sheet (a German <i>Steckbrief</i>), and the sections run from the core of a person to their periphery:</p>
+  <table>
+    <tr><th>#</th><th>section</th><th>what goes in it</th></tr>
+    <tr><td>1</td><td>identity</td><td>gender, sexuality, ethnicity, religion, legal status, age</td></tr>
+    <tr><td>2</td><td>origin &amp; family</td><td>parents, siblings, upbringing, class and money background, home culture</td></tr>
+    <tr><td>3</td><td>character &amp; inner life</td><td>temperament, values, opinions, fears, mental and physical health</td></tr>
+    <tr><td>4</td><td>ambitions &amp; work</td><td>studies, career, goals, skills</td></tr>
+    <tr><td>5</td><td>social life &amp; love</td><td>friends, roommates, groups, crushes, relationships</td></tr>
+    <tr><td>6</td><td>looks &amp; habits</td><td>appearance, style, food, sleep, hobbies, objects, quirks</td></tr>
+    <tr><td>7</td><td>episodes &amp; rumours</td><td>single things that happened, and what other people say</td></tr>
+  </table>
+  <p class="lay">A character is always shown as this template, in this order, with empty sections left visible as “—”. When characters are made at random, the first traits come from the core and later ones drift outwards, so a person ends up with a few core ideas and more and more “sand” around them.</p>
+  <p class="pro">Sections come from the <code>category</code> column and their order from the <code>tier</code> column (1 = most core). The seven names above get their tier automatically if <code>tier</code> is empty; you can also invent your own sections and tiers. Sections are numbered 0 (core) to S − 1 (periphery). Draw k (counting from 0) aims at position e_k = S·(1 − 2^(−k/p)), where p is “halfway after” (default 2): the first trait aims at the core, and every p traits the aim moves half of the remaining way towards a point one step beyond the outermost section, so the last sections keep filling up. A trait in section position s is weighted by exp(−1.6·|s − e_k|), so neighbouring sections still get a chance and an exhausted section never blocks the draw. With the default and 8 traits, a typical person gets one trait from identity, two or three from origin, character and ambitions, and the rest from the outer three sections.</p>
+
+  <h2 id="h-char">3. characters</h2>
+  <h3>creating a character</h3>
+  <p class="lay">Open <b>[A. characters]</b> and click <b>[+ new character]</b>. Leave “random” ticked to have traits drawn from the bag for you, or untick it to start with an empty person you fill by hand. Choose how many traits to draw. Three options shape the draw:</p>
+  <ul>
+    <li><b>core → periphery</b>: start at the core, drift to the sand (section 2). “Halfway after” says how quickly: after that many traits the draw is halfway out to the periphery. A higher number keeps more core traits; a lower one fills the person with sand sooner.</li>
+    <li><b>stereotyped</b>: pick a country, region or unrecognised state and the draw leans towards traits marked for that place. “Bias” 0 ignores the place, 1 uses every matching trait available and leaves out traits marked for other places. The place is also added to the nationalities.</li>
+    <li><b>logical</b>: keeps obviously contradictory traits apart (“goes to bed early” and “late night owl”). “Weight” 1 never combines them, 0 ignores the rule.</li>
+  </ul>
+  <p class="lay">Options are greyed out when your file has no information for them (no <code>tier</code>/<code>category</code>, no <code>countries</code>, no <code>opposes</code>).</p>
+  <p class="pro">Draws are without replacement and weighted; every trait starts at weight 1 and the options multiply it. Core → periphery: exp(−1.6·|s − e_k|) as above. Stereotyped with bias b: × (1 + 30·b) if the trait’s <code>countries</code> match the place, × (1 − b) if it is marked only for other places. Places match when one contains the other (“Middle East” matches “Iran”, “Indonesia” matches “Muslim-majority”); the built-in list covers countries, regions, groupings and unrecognised states, and any other name matches only itself. Logical with weight w: × (1 − w) if the trait contradicts one already drawn; contradictions are symmetric. If every remaining weight is 0, the character gets fewer traits.</p>
+  <h3>the list and the circles</h3>
+  <p class="lay">The list of characters is sorted by how many traits each one has, most first. On the network, the thickness of a person’s circle shows the same thing: a thin circle is a sketch, a thick one a fully drawn person. This holds in every tab and in the pdf report.</p>
+  <p class="pro">Circle line width = 0.75 + 5.25 · n / max(10, n_max) units, where n is the character’s number of traits and n_max the largest number in the cast; ties in the list are ordered by name.</p>
+  <h3>editing a character</h3>
+  <p class="lay">Click a character, in the list or on the network. Their traits are shown as the profile template, section by section. Drag traits from the bag into the character by their ⠿ handle (or use [+]) and drag them back out (or use [−]); each trait lands in its own section automatically. The bag is sorted the same way; you can search it, show one section only, and show only traits nobody has used yet or only those other characters already have. A trait other characters already carry is marked “used ×2”; hover it to see who. You can write a new trait and choose its section in the menu next to it; without a section you are asked first, because the trait would sit under “uncategorised”, at the very edge of every profile. Add nationalities (press enter after each) and fill in name, birth year and notes. Nothing is kept until you press <b>[save]</b>; leaving with unsaved changes asks whether to save, discard or stay.</p>
+  <p class="pro">Edits are made on a draft copy; the name in the circle and the circle’s thickness update live as a preview. Leaving means choosing another character, creating one, switching tabs, opening a line, using the hero menu or downloading; closing or reloading the tab triggers the browser’s own warning. Traits marked ≠ in the bag contradict the current character but can still be added by hand. “used ×n” counts other characters only. Empty name → “No Name”, empty birth year → “—”.</p>
+  <h3>fusing two characters</h3>
+  <p class="lay">Two sketches often turn out to be one person. Drag one character onto another, either by its ⠿ handle in the list or by its circle on the network (in tab A), and you are asked whether to fuse them and which name stays. In the editor, a character’s form has a [fuse] menu that does the same.</p>
+  <p class="pro">The kept character receives the union of both trait lists and nationalities, the other’s birth year if its own is empty, and the other’s notes under a “[fused with …]” line. Relationships move over to the kept character; a relationship between the two disappears; when both had a relationship with the same third person, the two become one, with the average closeness (rounded), “dating” if either was, and both names and notes joined. The fused-away character is deleted.</p>
+  <h3>deleting a character</h3>
+  <p class="lay"><b>[delete character]</b> asks first. The person’s relationships go with them; their traits stay in the bag.</p>
+  <p class="pro">Deletion cannot be undone except by uploading a previously downloaded csv.</p>
+
+  <h2 id="h-rel">4. relationships</h2>
+  <p class="lay">Open <b>[B. relationships]</b>, then drag from one person’s circle to another’s: a grey line appears and its editor opens. Click any line (it turns blue on hover) to edit it. Clicking a person in this tab lists only their relationships.</p>
+  <p class="pro">At most one relationship per pair; dragging onto an existing pair opens it. To move people around, use tab A or C, where dragging moves circles instead of drawing lines.</p>
+  <h3>closeness, dating, notes</h3>
+  <p class="lay">Closeness goes from −10 (hostile, red) through 0 (neutral, grey) to +10 (close, green). It also sets the distance on screen: people who feel close are drawn close together, hostile people are pushed apart. “Dating” makes the line thick. A relationship can have a short name (siblings, roommates, rivals…) and notes. Press <b>[save]</b>.</p>
+  <p class="pro">Colour is a linear mix from grey (#9a9a9a) to red (#d40000) or green (#008a00) by |closeness|/10. Each relationship is a spring whose resting length is 170 − 11·closeness pixels; all people also repel each other and stay inside the canvas, so distances are approximate.</p>
+
+  <h2 id="h-ana">5. network analysis</h2>
+  <p class="lay">Tab <b>[C. network analysis]</b> does what the original Marvel site did: it measures the shape of your cast. Network measures need a simple yes/no (“are these two connected?”), so every relationship with a feeling other than neutral counts as a connection and neutral ones count as none. The canvas shows exactly this: lines turn plain black and neutral lines disappear. Hover a person to highlight who they are connected to; hover a measurement for its definition.</p>
+  <p class="pro">Undirected, unweighted graph: nodes = all characters (including loners), edge between i and j if closeness ≠ 0 or the pair is marked dating. Sign and strength are discarded except in “balanced triangles”. Notation: n nodes, m edges, k_i degree, d_ij shortest-path length in steps.</p>
+  <table>
+    <tr><th>measure</th><th>in plain words</th><th>precisely</th></tr>
+    <tr><td>clustering</td><td>How often two people who both know someone also know each other.</td><td>Mean local clustering, C = (1/n) Σ_i 2e_i / (k_i(k_i − 1)), e_i = edges among i’s neighbours; k_i &lt; 2 counts as 0.</td></tr>
+    <tr><td>global efficiency</td><td>How easily news could travel through the whole cast.</td><td>E_glob = 1/(n(n − 1)) Σ_{i≠j} 1/d_ij; unreachable pairs contribute 0.</td></tr>
+    <tr><td>local efficiency</td><td>How well a person’s circle stays connected if that person leaves the story.</td><td>E_loc = (1/n) Σ_i E_glob(G_i), G_i = subgraph of i’s neighbours.</td></tr>
+    <tr><td>number of nodes / edges</td><td>How many people, and how many connected pairs.</td><td>n, m.</td></tr>
+    <tr><td>average degree</td><td>How many connections a person has on average.</td><td>k̄ = 2m/n.</td></tr>
+    <tr><td>density</td><td>The share of all possible pairs that are connected.</td><td>D = 2m / (n(n − 1)).</td></tr>
+    <tr><td>average shortest path length</td><td>How many steps it takes on average to get from one person to another.</td><td>Mean d_ij over ordered pairs inside the largest connected component.</td></tr>
+    <tr><td>number of connected components</td><td>How many separate groups the cast falls into; a loner is a group of one.</td><td>Count of maximal connected subgraphs.</td></tr>
+    <tr><td>small-world coefficient (σ)</td><td>Above 1: much more clustered than chance while paths stay short, a “small world”.</td><td>σ = (C/C_r)/(L/L_r); C_r, L_r averaged over 10 random G(n, m) graphs (seeded, so stable). “—” when n &lt; 4, k̄ ≤ 1 or C_r = 0.</td></tr>
+    <tr><td>balanced triangles</td><td>Among trios where everyone is connected, the share that is stable: all friends, or two friends sharing an enemy. Unstable trios are where stories find tension.</td><td>Heider’s structural balance: balanced if the product of the three edge signs is positive (− if closeness &lt; 0, else +).</td></tr>
+  </table>
+  <p class="lay">Below, <b>[ties]</b> counts positive, negative, neutral and dating relationships, and <b>[most connected]</b> ranks people by how many connections they have.</p>
+  <p class="pro">Values are recalculated on every change. “—” means a value cannot be calculated for this network.</p>
+
+  <h2 id="h-hero">6. hero: shortcuts and batches</h2>
+  <p class="lay">The <b>hero ▾</b> menu in the top bar holds the quick, drastic moves:</p>
+  <ul>
+    <li><b>full reset</b>: deletes everything in this browser and goes back to the upload page.</li>
+    <li><b>choices reset</b>: keeps the bag exactly as it was in the uploaded csv and removes every character and relationship, plus any traits you wrote yourself.</li>
+    <li><b>create batch</b>: adds a whole random group of people at once.</li>
+  </ul>
+  <p class="lay">Both resets ask first and offer to download your csv. A batch has three groups of levers:</p>
+  <ul>
+    <li><b>[people]</b>: how many; names (none, or “Persona 1, 2…”); random birth years between two years; nationalities (none, one place for everybody, or a mix of the places marked in your bag) with a stereotype bias.</li>
+    <li><b>[traits]</b>: how many traits per person (a random number between a minimum and a maximum), core → periphery with its “halfway after”, and the logical rule.</li>
+    <li><b>[relationships]</b>: with or without a network; its shape; how many relationships per person on average; the general mood (average closeness) and how much feelings vary; the share of dating relationships; and whether the new people should also be connected to the ones already there.</li>
+  </ul>
+  <p class="lay">The four shapes: <b>random</b> (every pair has the same chance), <b>small world</b> (everyone knows their neighbours, plus a few shortcuts across the group), <b>hubs</b> (a few very popular people, many on the edges) and <b>groups</b> (tight cliques with few links between them). <b>[create]</b> adds the batch to what is already there.</p>
+  <p class="pro">Random: Erdős–Rényi G(N, p) with p = k̄/(N − 1). Small world: Watts–Strogatz, a ring over a random order where everyone links to their round(k̄/2) nearest neighbours on each side, then each link is rewired with probability “shortcuts”. Hubs: Barabási–Albert preferential attachment, each newcomer links to max(1, round(k̄/2)) people chosen proportionally to (degree + 1). Groups: people are dealt into g groups; 80 % of the expected links fall inside groups and 20 % between them. With “connect to existing” the shape is built over old and new people together and only links touching a new person are kept. Closeness = round(mood + spread·z), z standard normal, clamped to −10…10; each link is dating with the given probability. Birth years are uniform in the range; mixed nationalities pick uniformly among the places in the <code>countries</code> column.</p>
+
+  <h2 id="h-edit">7. editor</h2>
+  <p class="lay">The network page is for building and looking; <b>editor</b> is for tidying. It shows the same data as tables on the left: <b>[traits]</b>, <b>[sections]</b>, <b>[characters]</b> and <b>[relationships]</b>, plus <b>[chapters]</b>, <b>[threads]</b> and <b>[scenes]</b>, the plot that the companion site <a href="plotting.html"><i>The Carrier Bag Theory of Plotting</i></a> keeps in the same spreadsheet. Search a table with the box on top. Click a column name to sort by it (↑, e.g. numbers going up); click it again for the opposite order (↓). Click a row to open it on the right, or start a new one with <b>[+ new]</b>. Change it and press <b>[save]</b>; leaving with unsaved changes asks first, and <b>[delete]</b> always asks. When you switch between <b>network</b> and <b>editor</b>, both stay where you left them: the open item, the table, the sorting, the search and the scroll position.</p>
+  <ul>
+    <li><b>trait</b>: text, section (a menu; “+ new section…” starts a new one), countries (stereotype marker), contradictions (logic marker), notes, and which characters have it. Saving a trait without a section asks first.</li>
+    <li><b>section</b>: rename it or change its tier (its place from core to periphery) for all its traits at once. “Dissolve” sends its traits to “uncategorised”.</li>
+    <li><b>character</b>: name, birth year, nationalities, profile, notes, their relationships, and a [fuse] menu. When you add a trait by typing, the suggestions show each trait’s section and how many characters already use it.</li>
+    <li><b>relationship</b>: who with whom, name, closeness, dating, notes.</li>
+    <li><b>chapter</b>, <b>thread</b>, <b>scene</b>: the plot. A chapter has a name, a position, its threads, a summary and notes; a thread a name, a colour, a summary and notes; a scene a name, its chapter and position, its threads, where, what happens, narration notes, how it matters for the plot, and sources. The plotting site shows them as a row of chapters woven through by threads.</li>
+  </ul>
+  <p class="pro">Both views edit the same data, so a change saved in one shows up in the other. Switching between them first settles unsaved changes (save, discard or stay); an item that was changed in the other view reopens in its saved state, and one that was deleted there closes. In [traits], “≠” is the number of traits it contradicts and “used” the number of characters who have it; sorting is numeric where both values are numbers. Contradictions are symmetric: adding or removing one also changes the other trait. Deleting a trait removes it from every character and contradiction list; deleting a character deletes their relationships. Two traits cannot share a text, nobody can have a relationship with themselves, each pair has at most one relationship, and renaming a section to an existing name merges the two. A new item only exists once saved.</p>
+
+  <h2 id="h-bar">8. saving and downloading</h2>
+  <p class="lay"><b>network</b> is the main page, <b>editor</b> shows everything as tables (section 7) and <b>?</b> is this page. <b>download ▾</b> offers two files:</p>
+  <ul>
+    <li><b>csv</b>: everything (traits with sections and markers, characters, relationships, positions) in one file you can open in a spreadsheet and upload again. This is your real save file.</li>
+    <li><b>pdf report</b>: a readable overview for people who don’t know your characters: the network drawing, the measurements, every character’s profile with their relationships and notes, a table of all relationships, and how many traits of each section are in use. It opens your browser’s print dialog; choose “save as pdf” there.</li>
+  </ul>
+  <p class="lay">Your work is also kept automatically in this browser.</p>
+  <p class="pro">Automatic storage uses the browser’s localStorage: it stays on this device and browser, and clearing site data removes it. The csv uses the format of section 9, UTF-8 with a byte-order mark so Excel shows accents correctly. The report is built from a hidden page and printed with the browser’s own pdf export, which keeps every script and accent; its network drawing uses the positions from the network page.</p>
+
+  <h2 id="h-csv">9. csv conventions</h2>
+  <p class="lay">One sheet, one row per thing. Most rows are traits. If you want more, add a first row with column names; then a row can also be a character or a relationship. Empty cells are fine everywhere: they mean “use the default”.</p>
+  <p class="pro">Comma-separated, UTF-8, quotes as usual for cells with commas, quotes or line breaks (any spreadsheet export does this). Semicolon- or tab-separated files are detected automatically. Lists inside a cell are separated by <code>;</code> (or <code>|</code>, needed if the file itself is semicolon-separated).</p>
+  <h3>columns</h3>
+  <table>
+    <tr><th>column</th><th>rows</th><th>what to write</th><th>if empty</th></tr>
+    <tr><td>type</td><td>all</td><td><code>trait</code>, <code>character</code> or <code>relationship</code>; for the plot also <code>chapter</code>, <code>thread</code> or <code>scene</code></td><td>guessed: <code>chapter</code> filled → scene; <code>from</code>+<code>to</code> filled → relationship; <code>traits</code>, <code>nationalities</code> or <code>birth_year</code> filled → character; otherwise trait</td></tr>
+    <tr><td>id</td><td>all</td><td>a short unique code, e.g. T001, C001, R001</td><td>created automatically</td></tr>
+    <tr><td>label</td><td>all</td><td>trait text / character name / name of the relationship / name of the chapter, thread or scene</td><td>trait: row skipped · character: “No Name” · relationship: none</td></tr>
+    <tr><td>category</td><td>trait</td><td>the profile section the trait belongs to (section 2)</td><td>“uncategorised”, shown last</td></tr>
+    <tr><td>tier</td><td>trait</td><td>the section’s place from core (1) to periphery (higher numbers); all traits of a section share it</td><td>known section names get their number; otherwise no core → periphery</td></tr>
+    <tr><td>countries</td><td>trait</td><td><b>stereotype marker</b>: countries, regions or unrecognised states, <code>;</code>-separated</td><td>neutral trait</td></tr>
+    <tr><td>opposes</td><td>trait</td><td><b>logic marker</b>: ids (or exact texts) of contradicting traits, <code>;</code>-separated; one side is enough</td><td>no contradictions</td></tr>
+    <tr><td>nationalities</td><td>character</td><td>countries, regions or unrecognised states, <code>;</code>-separated</td><td>none</td></tr>
+    <tr><td>birth_year</td><td>character</td><td>a year</td><td>“—”</td></tr>
+    <tr><td>traits</td><td>character</td><td>trait ids or exact trait texts, <code>;</code>-separated; unknown texts are added to the bag</td><td>empty character</td></tr>
+    <tr><td>from, to</td><td>relationship</td><td>the two characters, by id or exact name</td><td>row skipped</td></tr>
+    <tr><td>closeness</td><td>relationship</td><td>a whole number from −10 to 10</td><td>0</td></tr>
+    <tr><td>dating</td><td>relationship</td><td><code>yes</code> (also y, x, true, 1) or <code>no</code></td><td>no</td></tr>
+    <tr><td>notes</td><td>any</td><td>free text; line breaks allowed inside quotes</td><td>empty</td></tr>
+    <tr><td>x, y</td><td>character</td><td>position on the canvas (written by download → csv)</td><td>placed automatically</td></tr>
+    <tr><td>order</td><td>chapter, scene</td><td>position: a chapter’s place in the book, a scene’s place in its chapter (1 = first)</td><td>after the others, in file order</td></tr>
+    <tr><td>threads</td><td>chapter, scene</td><td>thread ids or names, <code>;</code>-separated; an unknown name starts a new thread</td><td>none</td></tr>
+    <tr><td>chapter</td><td>scene</td><td>the chapter the scene belongs to, by id or exact name</td><td>row skipped</td></tr>
+    <tr><td>summary</td><td>chapter, thread</td><td>a short summary</td><td>empty</td></tr>
+    <tr><td>color</td><td>thread</td><td>a colour as <code>#rrggbb</code></td><td>picked from a palette</td></tr>
+    <tr><td>where, what, narration, matters, sources</td><td>scene</td><td>where it takes place, what happens, narration notes, how it matters for the plot, sources</td><td>empty</td></tr>
+  </table>
+  <h3>forgiving rules (white space and spelling)</h3>
+  <p class="lay">You don’t have to be tidy. Spaces around values, empty rows, empty cells and columns in any order are fine. Column names can be written as you like (<code>Birth Year</code>, <code>birth_year</code>, <code>birthyear</code>), common alternatives work (<code>trait</code> or <code>name</code> for label, <code>section</code> for category, <code>country</code> for countries, <code>opposite</code> for opposes), and columns the site doesn’t know are ignored, so you can keep your own.</p>
+  <p class="pro">Values are trimmed and inner white space collapsed. Header names are compared lowercase without spaces, underscores and hyphens. A first row counts as a header when at least half of its non-empty cells are known names. Synonyms: label ← trait, text, name, characteristic, title · category ← section, theme, group, topic · tier ← level, rank · order ← position, sequence · countries ← country, region(s), stereotype, origin, culture · opposes ← opposite(s), excludes, contradicts, incompatible · nationalities ← nationality, citizenship · birth_year ← born, birth, year of birth · closeness ← degree, score, weight · dating ← romantic, couple · notes ← note, comment(s), description · type ← kind. Ids match exactly; texts and names case-insensitively. Relationships to unknown characters, self-loops and repeated pairs are skipped and reported.</p>
+  <h3>examples</h3>
+  <p>Smallest possible file (no header, one trait per row):</p>
+<pre>Late night owl
+Goes to bed early
+"Careless, not a clean person"</pre>
+  <p>Full file:</p>
+<pre>type,id,label,category,tier,countries,opposes,nationalities,birth_year,traits,from,to,closeness,dating,notes
+trait,T001,Late night owl,looks & habits,6,,T002,,,,,,,,
+trait,T002,Goes to bed early,looks & habits,6,,T001,,,,,,,,
+trait,T003,Really into traditional chinese medicine,looks & habits,6,China,,,,,,,,,
+trait,T004,Has grown up with civic war,origin & family,2,,,,,,,,,,
+character,C001,Mira,,,,,Germany; Taiwan,2004,T001; T003; T004,,,,,"first-year, arrives late"
+character,C002,,,,,,,,Goes to bed early,,,,,
+relationship,R001,roommates,,,,,,,,C001,C002,-4,,fight about the light switch</pre>
+  <p class="small">C002 has no name (shown as “No Name”) and gets a trait by its text instead of its id. Downloading always writes this full format.</p>
+</main>
+
+<div class="tip" id="tip"></div>
+<div class="modal-back" id="modal" hidden><div class="modal" id="modal-box"></div></div>
+<datalist id="geo-list"></datalist>
+<datalist id="trait-list"></datalist>
+<datalist id="sect-list"></datalist>
+<datalist id="thread-list"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ================= constants ================= */
+const STORE_KEY='carrier-bag-personas.v1';
+const COLS=['type','id','label','category','tier','countries','opposes','nationalities','birth_year','traits','from','to','closeness','dating','notes','x','y','chapter','order','threads','summary','color','where','what','narration','matters','sources'];
+const R=32;
+const SECTIONS=['identity','origin & family','character & inner life','ambitions & work','social life & love','looks & habits','episodes & rumours'];
+const UNCAT='uncategorised';
+
+/* ================= small utilities ================= */
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+const norm=s=>clean(s).toLowerCase();
+const splitList=s=>String(s??'').split(/[;|]/).map(clean).filter(Boolean);
+const displayName=c=>(c&&clean(c.name))?clean(c.name):'No Name';
+const fmtC=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const info=t=>`<span class="info" data-tip="${esc(t)}">(i)</span>`;
+const isTie=r=>(+r.closeness||0)!==0||!!r.dating;
+function ccolor(c){c=+c||0;if(c===0)return'#9a9a9a';return c<0?d3.interpolateRgb('#9a9a9a','#d40000')(Math.min(1,-c/10)):d3.interpolateRgb('#9a9a9a','#008a00')(Math.min(1,c/10));}
+function nextId(prefix,list){let max=0;for(const x of list){const m=new RegExp('^'+prefix+'(\\d+)$').exec(x.id||'');if(m)max=Math.max(max,+m[1]);}let n=max+1,id;const ids=new Set(list.map(x=>x.id));do{id=prefix+String(n++).padStart(3,'0');}while(ids.has(id));return id;}
+
+/* ================= geography ================= */
+const SUB={
+ 'East Asia':['China','Taiwan','Hong Kong','Macau','Japan','South Korea','North Korea','Mongolia','Tibet'],
+ 'Southeast Asia':['Vietnam','Thailand','Cambodia','Laos','Myanmar','Malaysia','Singapore','Indonesia','Philippines','Brunei','Timor-Leste'],
+ 'South Asia':['India','Pakistan','Bangladesh','Sri Lanka','Nepal','Bhutan','Maldives','Afghanistan'],
+ 'Central Asia':['Kazakhstan','Uzbekistan','Kyrgyzstan','Tajikistan','Turkmenistan'],
+ 'Middle East':['Iran','Iraq','Syria','Lebanon','Jordan','Israel','Palestine','Saudi Arabia','Yemen','Oman','United Arab Emirates','Qatar','Bahrain','Kuwait','Turkey','Egypt','Cyprus','Northern Cyprus','Kurdistan'],
+ 'North Africa':['Egypt','Libya','Tunisia','Algeria','Morocco','Sudan','Mauritania','Western Sahara'],
+ 'West Africa':['Nigeria','Ghana','Senegal',"Côte d'Ivoire",'Mali','Burkina Faso','Niger','Guinea','Sierra Leone','Liberia','Togo','Benin','Gambia','Cape Verde','Guinea-Bissau'],
+ 'East Africa':['Kenya','Ethiopia','Uganda','Tanzania','Rwanda','Burundi','Somalia','Somaliland','Eritrea','Djibouti','South Sudan','Seychelles','Comoros'],
+ 'Central Africa':['DR Congo','Republic of the Congo','Cameroon','Chad','Central African Republic','Gabon','Equatorial Guinea','São Tomé and Príncipe'],
+ 'Southern Africa':['South Africa','Zimbabwe','Zambia','Botswana','Namibia','Mozambique','Malawi','Lesotho','Eswatini','Angola','Madagascar','Mauritius'],
+ 'Western Europe':['Germany','France','United Kingdom','Ireland','Netherlands','Belgium','Luxembourg','Switzerland','Austria','Liechtenstein','Monaco'],
+ 'Northern Europe':['Sweden','Norway','Denmark','Finland','Iceland','Estonia','Latvia','Lithuania'],
+ 'Southern Europe':['Italy','Spain','Portugal','Greece','Malta','Cyprus','San Marino','Andorra','Vatican City'],
+ 'Eastern Europe':['Poland','Czechia','Slovakia','Hungary','Romania','Bulgaria','Ukraine','Belarus','Russia','Moldova','Transnistria','Serbia','Croatia','Slovenia','Bosnia and Herzegovina','Montenegro','North Macedonia','Albania','Kosovo','Georgia','Armenia','Azerbaijan','Abkhazia','South Ossetia'],
+ 'North America':['United States','Canada','Mexico'],
+ 'Central America':['Mexico','Guatemala','Belize','Honduras','El Salvador','Nicaragua','Costa Rica','Panama'],
+ 'Caribbean':['Cuba','Haiti','Dominican Republic','Puerto Rico','Jamaica','Trinidad and Tobago','Barbados','Bahamas'],
+ 'South America':['Colombia','Venezuela','Ecuador','Peru','Bolivia','Chile','Argentina','Uruguay','Paraguay','Brazil','Guyana','Suriname'],
+ 'Oceania':['Australia','New Zealand','Fiji','Papua New Guinea','Samoa','Tonga','Vanuatu','Solomon Islands'],
+};
+const COMP={
+ 'Africa':['North Africa','West Africa','East Africa','Central Africa','Southern Africa'],
+ 'Sub-Saharan Africa':['West Africa','East Africa','Central Africa','Southern Africa'],
+ 'Europe':['Western Europe','Northern Europe','Southern Europe','Eastern Europe'],
+ 'Asia':['East Asia','Southeast Asia','South Asia','Central Asia'],
+ 'Latin America':['Central America','South America','Caribbean'],
+ 'Americas':['North America','Central America','Caribbean','South America'],
+};
+const GROUPS={
+ 'Arab world':['Algeria','Bahrain','Comoros','Djibouti','Egypt','Iraq','Jordan','Kuwait','Lebanon','Libya','Mauritania','Morocco','Oman','Palestine','Qatar','Saudi Arabia','Somalia','Sudan','Syria','Tunisia','United Arab Emirates','Yemen','Western Sahara'],
+ 'Muslim-majority':['Indonesia','Pakistan','Bangladesh','Afghanistan','Iran','Turkey','Egypt','Saudi Arabia','Iraq','Syria','Jordan','Yemen','Oman','United Arab Emirates','Qatar','Bahrain','Kuwait','Morocco','Algeria','Tunisia','Libya','Sudan','Somalia','Somaliland','Mali','Niger','Senegal','Gambia','Guinea','Mauritania','Chad','Djibouti','Comoros','Malaysia','Brunei','Maldives','Kazakhstan','Uzbekistan','Kyrgyzstan','Tajikistan','Turkmenistan','Azerbaijan','Albania','Kosovo','Bosnia and Herzegovina','Palestine','Northern Cyprus','Lebanon','Burkina Faso','Sierra Leone','Western Sahara','Kurdistan'],
+ 'German-speaking':['Germany','Austria','Switzerland','Liechtenstein','Luxembourg'],
+ 'English-speaking':['United States','United Kingdom','Ireland','Canada','Australia','New Zealand'],
+ 'Spanish-speaking':['Spain','Mexico','Guatemala','Honduras','El Salvador','Nicaragua','Costa Rica','Panama','Cuba','Dominican Republic','Puerto Rico','Colombia','Venezuela','Ecuador','Peru','Bolivia','Chile','Argentina','Uruguay','Paraguay','Equatorial Guinea'],
+ 'Post-Soviet':['Russia','Ukraine','Belarus','Moldova','Estonia','Latvia','Lithuania','Georgia','Armenia','Azerbaijan','Kazakhstan','Uzbekistan','Kyrgyzstan','Tajikistan','Turkmenistan','Transnistria','Abkhazia','South Ossetia'],
+ 'Unrecognized states':['Taiwan','Kosovo','Palestine','Western Sahara','Somaliland','Northern Cyprus','Abkhazia','South Ossetia','Transnistria'],
+};
+const ALIAS={usa:'united states',us:'united states','u.s.':'united states','u.s.a.':'united states',america:'united states','united states of america':'united states',uk:'united kingdom',britain:'united kingdom','great britain':'united kingdom',england:'united kingdom',scotland:'united kingdom',wales:'united kingdom','northern ireland':'united kingdom',korea:'south korea',prc:'china',uae:'united arab emirates','czech republic':'czechia','ivory coast':"côte d'ivoire",drc:'dr congo',holland:'netherlands',burma:'myanmar','türkiye':'turkey',turkiye:'turkey',persia:'iran','unrecognized countries':'unrecognized states','unrecognised states':'unrecognized states','unrecognised countries':'unrecognized states','partially recognized states':'unrecognized states','muslim countries':'muslim-majority','arab countries':'arab world','arabic countries':'arab world'};
+const GEO=new Map(); // canonical name -> Set of canonical countries
+(function(){const all=new Set();
+ for(const [k,v] of Object.entries(SUB)){GEO.set(norm(k),new Set(v.map(norm)));v.forEach(c=>all.add(c));}
+ for(const [k,v] of Object.entries(COMP)){const s=new Set();v.forEach(sub=>SUB[sub].forEach(c=>s.add(norm(c))));GEO.set(norm(k),s);}
+ for(const [k,v] of Object.entries(GROUPS)){GEO.set(norm(k),new Set(v.map(norm)));v.forEach(c=>all.add(c));}
+ const names=[...Object.keys(SUB),...Object.keys(COMP),...Object.keys(GROUPS),...all].sort((a,b)=>a.localeCompare(b));
+ document.getElementById('geo-list').innerHTML=[...new Set(names)].map(n=>`<option value="${esc(n)}">`).join('');
+})();
+const canon=s=>{const n=norm(s);return ALIAS[n]||n;};
+const expand=s=>{const c=canon(s);return GEO.get(c)||new Set([c]);};
+const subset=(a,b)=>{for(const x of a)if(!b.has(x))return false;return true;};
+function geoMatch(tags,chosen){for(const t of tags){const T=expand(t);for(const c of chosen){const C=expand(c);if(subset(C,T)||subset(T,C))return true;}}return false;}
+
+/* ================= state ================= */
+let state=emptyState(), loaded=false, editor=null, tab='characters';
+let IDX={trait:new Map(),char:new Map(),opp:new Map(),chapter:new Map(),thread:new Map(),scene:new Map(),sections:[],rank:new Map()};
+let bagQ='', bagCat='', bagUse='', relFilter=null;
+function emptyState(){return{traits:[],characters:[],relationships:[],chapters:[],threads:[],scenes:[],meta:{file:null}};}
+function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+function restore(){try{const s=localStorage.getItem(STORE_KEY);if(s){const o=JSON.parse(s);if(o&&Array.isArray(o.traits)&&Array.isArray(o.characters)){state=o;for(const k of ['relationships','chapters','threads','scenes'])state[k]=state[k]||[];state.meta=state.meta||{};loaded=true;}}}catch(e){}}
+function reindex(){
+ IDX.trait=new Map(state.traits.map(t=>[t.id,t]));
+ IDX.char=new Map(state.characters.map(c=>[c.id,c]));
+ for(const k of ['chapters','threads','scenes'])state[k]=state[k]||[];
+ IDX.chapter=new Map(state.chapters.map(c=>[c.id,c]));IDX.thread=new Map(state.threads.map(t=>[t.id,t]));IDX.scene=new Map(state.scenes.map(x=>[x.id,x]));
+ IDX.opp=new Map();
+ const sec=new Map();state.traits.forEach((t,i)=>{const n=t.category||UNCAT;if(!sec.has(n))sec.set(n,{name:n,tier:Infinity,first:i,count:0});const s=sec.get(n);s.count++;if(t.tier!=null&&isFinite(t.tier))s.tier=Math.min(s.tier,t.tier);});
+ const useDefaults=!state.traits.some(t=>t.category)||state.traits.some(t=>SECTIONS.includes(norm(t.category)));
+ if(useDefaults)SECTIONS.forEach((n,i)=>{if(![...sec.keys()].some(k=>norm(k)===n))sec.set(n,{name:n,tier:i+1,first:-1,count:0});});
+ IDX.sections=[...sec.values()].sort((a,b)=>(a.name===UNCAT)-(b.name===UNCAT)||a.tier-b.tier||a.first-b.first).map(s=>s.name);
+ if(!IDX.sections.includes(UNCAT))IDX.sections.push(UNCAT);
+ IDX.rank=new Map(IDX.sections.map((n,i)=>[n,i]));
+ const add=(a,b)=>{if(!IDX.opp.has(a))IDX.opp.set(a,new Set());IDX.opp.get(a).add(b);};
+ for(const t of state.traits)for(const o of (t.opposes||[]))if(o!==t.id&&IDX.trait.has(o)){add(t.id,o);add(o,t.id);}
+}
+const features=()=>({countries:state.traits.some(t=>t.countries&&t.countries.length),opposes:IDX.opp.size>0,tiers:state.traits.some(t=>t.tier!=null&&isFinite(t.tier))&&IDX.sections.length>1});
+const secOf=t=>t.category||UNCAT;
+function tierFor(cat){if(!cat)return null;const t=state.traits.find(x=>secOf(x)===cat&&x.tier!=null&&isFinite(x.tier));if(t)return t.tier;const i=SECTIONS.indexOf(norm(cat));return i>=0?i+1:null;}
+const selecting=()=>{const s=window.getSelection&&window.getSelection();return !!(s&&String(s).trim().length);};
+// usage: trait id -> characters who have it (optionally leaving one character out)
+function usage(exceptId){const m=new Map();for(const c of state.characters){if(c.id===exceptId)continue;for(const id of c.traits||[]){if(!m.has(id))m.set(id,[]);m.get(id).push(c);}}return m;}
+// circle thickness = number of defined traits
+function strokeFor(n){const max=Math.max(10,...state.characters.map(c=>(c.traits||[]).length));return +(0.75+5.25*Math.min(1,n/max)).toFixed(2);}
+
+/* ================= csv: parse ================= */
+function parseCSV(text){
+ text=text.replace(/^﻿/,'');
+ // delimiter from the first line, outside quotes
+ const counts={',':0,';':0,'\t':0};let inQ=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"')inQ=!inQ;else if(!inQ&&(ch==='\n'||ch==='\r'))break;else if(!inQ&&ch in counts)counts[ch]++;}
+ let delim=null,best=0;for(const d of [',','\t',';'])if(counts[d]>best){best=counts[d];delim=d;}
+ const rows=[];let row=[],f='',q=false,start=true;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i];
+  if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;continue;}
+  if(ch==='"'&&start&&f.trim()===''){q=true;f='';start=false;continue;}
+  if(delim&&ch===delim){row.push(f);f='';start=true;continue;}
+  if(ch==='\r'){continue;}
+  if(ch==='\n'){row.push(f);rows.push(row);row=[];f='';start=true;continue;}
+  f+=ch;start=false;
+ }
+ if(f!==''||row.length){row.push(f);rows.push(row);}
+ return rows;
+}
+const SYN={type:['type','kind','rowtype'],id:['id','key','code'],label:['label','trait','text','name','characteristic','title'],category:['category','section','theme','group','topic'],tier:['tier','level','rank'],countries:['countries','country','region','regions','stereotype','stereotypes','origin','culture'],opposes:['opposes','opposite','opposites','excludes','contradicts','conflictswith','incompatible','logical'],nationalities:['nationalities','nationality','citizenship','citizenships'],birth_year:['birthyear','born','birth','yearofbirth'],traits:['traits','traitids','traitlist'],from:['from','source','person1','character1'],to:['to','target','person2','character2'],closeness:['closeness','degree','score','weight'],dating:['dating','romantic','couple','romance'],notes:['notes','note','comment','comments','description'],x:['x'],y:['y'],chapter:['chapter','chapterid','inchapter'],order:['order','position','sequence','seq'],threads:['threads','thread','threadids','strands','storylines'],summary:['summary','synopsis','abstract'],color:['color','colour'],where:['where','place','location','setting'],what:['what','action','happens'],narration:['narration','narrationnotes','pov','voice'],matters:['matters','howitmatters','whyitmatters','plotrelevance','relevance','forplot'],sources:['sources','references','material']};
+const SYNMAP=new Map();for(const[k,v]of Object.entries(SYN))v.forEach(s=>SYNMAP.set(s,k));
+function mapHeader(row){
+ const cells=row.map(c=>c.trim());const nonEmpty=cells.filter(Boolean);if(!nonEmpty.length)return null;
+ const map={};let known=0;
+ cells.forEach((c,i)=>{const k=SYNMAP.get(c.toLowerCase().replace(/[\s_\-.]/g,''));if(k&&map[k]==null){map[k]=i;known++;}});
+ if(known===0||known<Math.ceil(nonEmpty.length/2)||nonEmpty.some(c=>c.length>40))return null;
+ return map;
+}
+const YES=new Set(['yes','y','x','true','1','✓','✔','dating','ja','si','sí','oui']);
+function importRows(rows,filename){
+ rows=rows.filter(r=>r.some(c=>c.trim()!==''));
+ let map=null;if(rows.length){map=mapHeader(rows[0]);if(map)rows=rows.slice(1);}
+ const get=(r,k)=>{if(map){return map[k]!=null?clean(r[map[k]]):'';}return k==='label'?clean(r.find(c=>c.trim()!=='')||''):'';};
+ const getRaw=(r,k)=>map&&map[k]!=null?String(r[map[k]]??'').replace(/\r/g,'').trim():'';
+ const S=emptyState();S.meta.file=filename||null;
+ const rep={traits:0,chars:0,rels:0,merged:0,skipped:[],header:!!map};
+ const tByKey=new Map(),alias=new Map(),pendingOpp=[],pendingChars=[],pendingRels=[],pendingCh=[],pendingTh=[],pendingSc=[];
+ const addTrait=(label,id,cat,countries,notes,tier)=>{
+  const k=norm(label);if(tByKey.has(k)){const t=tByKey.get(k);rep.merged++;countries.forEach(c=>{if(!t.countries.some(x=>norm(x)===norm(c)))t.countries.push(c);});if(!t.category&&cat)t.category=cat;if(t.tier==null&&tier!=null)t.tier=tier;if(id)alias.set(id,t.id);return t;}
+  let tid=id&&!S.traits.some(t=>t.id===id)?id:null;
+  const t={id:tid||'',label:clean(label),category:cat||'',tier:tier,countries:countries.slice(),opposes:[],notes:notes||''};
+  if(!t.id)t.id=nextId('T',S.traits);if(id&&id!==t.id)alias.set(id,t.id);
+  S.traits.push(t);tByKey.set(k,t);return t;
+ };
+ rows.forEach((r,i)=>{
+  let type=norm(get(r,'type'));
+  if(!type){if(get(r,'chapter'))type='scene';else if(get(r,'from')&&get(r,'to'))type='relationship';else if(get(r,'traits')||get(r,'nationalities')||get(r,'birth_year'))type='character';else type='trait';}
+  if(/^(t|trait|traits|characteristic)$/.test(type)){
+   const label=get(r,'label');if(!label){rep.skipped.push(`row ${i+1+(map?1:0)}: trait without text`);return;}
+   const tv=parseFloat(get(r,'tier'));const t=addTrait(label,get(r,'id'),get(r,'category'),splitList(get(r,'countries')),get(r,'notes'),isFinite(tv)?tv:null);
+   const o=splitList(get(r,'opposes'));if(o.length)pendingOpp.push([t,o]);
+  }else if(/^(c|character|person|persona|people)$/.test(type)){pendingChars.push(r);}
+  else if(/^(r|rel|relationship|relation|edge|link|tie)$/.test(type)){pendingRels.push(r);}
+  else if(/^(ch|chapter|chapters)$/.test(type)){pendingCh.push(r);}
+  else if(/^(th|thread|threads|strand|storyline)$/.test(type)){pendingTh.push(r);}
+  else if(/^(sc|scene|scenes)$/.test(type)){pendingSc.push(r);}
+  else rep.skipped.push(`row ${i+1+(map?1:0)}: unknown type “${get(r,'type')}”`);
+ });
+ const findTrait=s=>{if(IDX_has(S.traits,s))return s;if(alias.has(s))return alias.get(s);const t=tByKey.get(norm(s));return t?t.id:null;};
+ function IDX_has(list,id){return list.some(t=>t.id===id);}
+ for(const[t,o]of pendingOpp)for(const x of o){const id=findTrait(x);if(id&&id!==t.id&&!t.opposes.includes(id))t.opposes.push(id);}
+ const cByKey=new Map();
+ for(const r of pendingChars){
+  let id=get(r,'id');if(!id||S.characters.some(c=>c.id===id))id=nextId('C',S.characters);
+  const traits=[];for(const x of splitList(get(r,'traits'))){let tid=findTrait(x);if(!tid)tid=addTrait(x,'','',[],'',null).id;if(!traits.includes(tid))traits.push(tid);}
+  const xv=parseFloat(get(r,'x')),yv=parseFloat(get(r,'y'));
+  const c={id,name:get(r,'label'),birth_year:get(r,'birth_year'),nationalities:splitList(get(r,'nationalities')),traits,notes:map&&map.notes!=null?String(r[map.notes]??'').trim():'',x:isFinite(xv)?xv:null,y:isFinite(yv)?yv:null};
+  S.characters.push(c);cByKey.set(id,c);const orig=get(r,'id');if(orig&&orig!==id)cByKey.set(orig,c);if(c.name&&!cByKey.has('name:'+norm(c.name)))cByKey.set('name:'+norm(c.name),c);
+ }
+ const findChar=s=>cByKey.get(s)||cByKey.get('name:'+norm(s))||null;
+ const pairs=new Set();
+ for(const r of pendingRels){
+  const a=findChar(get(r,'from')),b=findChar(get(r,'to'));
+  if(!a||!b){rep.skipped.push(`relationship ${get(r,'from')} — ${get(r,'to')}: character not found`);continue;}
+  if(a===b){rep.skipped.push(`relationship of ${displayName(a)} with themselves`);continue;}
+  const pk=[a.id,b.id].sort().join('|');if(pairs.has(pk)){rep.skipped.push(`repeated relationship ${displayName(a)} — ${displayName(b)}`);continue;}pairs.add(pk);
+  let id=get(r,'id');if(!id||S.relationships.some(x=>x.id===id))id=nextId('R',S.relationships);
+  let cl=Math.round(parseFloat(String(get(r,'closeness')).replace('−','-')));if(!isFinite(cl))cl=0;cl=Math.max(-10,Math.min(10,cl));
+  S.relationships.push({id,from:a.id,to:b.id,label:get(r,'label'),closeness:cl,dating:YES.has(norm(get(r,'dating'))),notes:map&&map.notes!=null?String(r[map.notes]??'').trim():''});
+ }
+ // plot: threads, then chapters, then scenes (scenes name their chapter, chapters and scenes name their threads)
+ const thKey=new Map(),chKey=new Map();
+ const newThread=name=>{const t={id:nextId('TH',S.threads),name:clean(name),color:THREAD_COLORS[S.threads.length%THREAD_COLORS.length],summary:'',notes:''};S.threads.push(t);thKey.set(t.id,t);if(t.name)thKey.set('name:'+norm(t.name),t);return t;};
+ for(const r of pendingTh){let id=get(r,'id');if(!id||S.threads.some(t=>t.id===id))id=nextId('TH',S.threads);const col=get(r,'color');
+  const t={id,name:get(r,'label'),color:/^#[0-9a-f]{6}$/i.test(col)?col.toLowerCase():THREAD_COLORS[S.threads.length%THREAD_COLORS.length],summary:getRaw(r,'summary'),notes:getRaw(r,'notes')};
+  S.threads.push(t);thKey.set(id,t);const o=get(r,'id');if(o&&o!==id)thKey.set(o,t);if(t.name&&!thKey.has('name:'+norm(t.name)))thKey.set('name:'+norm(t.name),t);}
+ const threadIds=list=>{const out=[];for(const x of splitList(list)){const t=thKey.get(x)||thKey.get('name:'+norm(x))||newThread(x);if(!out.includes(t.id))out.push(t.id);}return out;};
+ pendingCh.forEach((r,i)=>{let id=get(r,'id');if(!id||S.chapters.some(c=>c.id===id))id=nextId('CH',S.chapters);const ov=parseFloat(get(r,'order'));
+  const c={id,name:get(r,'label'),order:isFinite(ov)?ov:1e6+i,threads:threadIds(get(r,'threads')),summary:getRaw(r,'summary'),notes:getRaw(r,'notes')};
+  S.chapters.push(c);chKey.set(id,c);const o=get(r,'id');if(o&&o!==id)chKey.set(o,c);if(c.name&&!chKey.has('name:'+norm(c.name)))chKey.set('name:'+norm(c.name),c);});
+ pendingSc.forEach((r,i)=>{const ref=get(r,'chapter');const ch=chKey.get(ref)||chKey.get('name:'+norm(ref));
+  if(!ch){rep.skipped.push(`scene “${get(r,'label')||'?'}”: chapter “${ref}” not found`);return;}
+  let id=get(r,'id');if(!id||S.scenes.some(x=>x.id===id))id=nextId('SC',S.scenes);const ov=parseFloat(get(r,'order'));
+  const sc={id,name:get(r,'label'),chapter:ch.id,order:isFinite(ov)?ov:1e6+i,threads:threadIds(get(r,'threads')),where:getRaw(r,'where'),what:getRaw(r,'what'),narration:getRaw(r,'narration'),matters:getRaw(r,'matters'),sources:getRaw(r,'sources')};
+  for(const t of sc.threads)if(!ch.threads.includes(t))ch.threads.push(t); // a scene's thread runs through its chapter
+  S.scenes.push(sc);});
+ renumberPlot(S);
+ // sections: one tier per section (smallest given); known names get their default place
+ const secTier=new Map();for(const t of S.traits)if(t.tier!=null&&t.category){const k=norm(t.category);secTier.set(k,Math.min(secTier.has(k)?secTier.get(k):Infinity,t.tier));}
+ for(const t of S.traits){const k=norm(t.category);if(secTier.has(k))t.tier=secTier.get(k);else{const i=SECTIONS.indexOf(k);t.tier=i>=0?i+1:null;}}
+ S.meta.bag=JSON.parse(JSON.stringify(S.traits));
+ rep.traits=S.traits.length;rep.sections=new Set(S.traits.map(t=>t.category||UNCAT)).size;rep.chars=S.characters.length;rep.rels=S.relationships.length;
+ rep.countries=S.traits.filter(t=>t.countries.length).length;rep.opposes=S.traits.filter(t=>t.opposes.length).length;
+ rep.chapters=S.chapters.length;rep.threads=S.threads.length;rep.scenes=S.scenes.length;
+ return{S,rep};
+}
+
+/* ================= csv: export ================= */
+function csvCell(v){v=v==null?'':String(v);return /[",;\n\r]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function exportCSV(){
+ reindex();const lines=[COLS.join(',')];const row=o=>COLS.map(k=>csvCell(o[k])).join(',');
+ for(const t of state.traits)lines.push(row({type:'trait',id:t.id,label:t.label,category:t.category,tier:t.tier!=null?t.tier:'',countries:(t.countries||[]).join('; '),opposes:[...(IDX.opp.get(t.id)||[])].sort().join('; '),notes:t.notes}));
+ for(const c of state.characters)lines.push(row({type:'character',id:c.id,label:clean(c.name),nationalities:(c.nationalities||[]).join('; '),birth_year:clean(c.birth_year),traits:(c.traits||[]).join('; '),notes:c.notes,x:c.x!=null?Math.round(c.x):'',y:c.y!=null?Math.round(c.y):''}));
+ for(const r of state.relationships)lines.push(row({type:'relationship',id:r.id,label:r.label,from:r.from,to:r.to,closeness:r.closeness,dating:r.dating?'yes':'',notes:r.notes}));
+ for(const t of state.threads||[])lines.push(row({type:'thread',id:t.id,label:t.name,color:t.color,summary:t.summary,notes:t.notes}));
+ const chs=chaptersOrdered();
+ for(const c of chs)lines.push(row({type:'chapter',id:c.id,label:c.name,order:c.order,threads:(c.threads||[]).join('; '),summary:c.summary,notes:c.notes}));
+ for(const c of chs)for(const x of scenesOf(c.id))lines.push(row({type:'scene',id:x.id,label:x.name,chapter:x.chapter,order:x.order,threads:(x.threads||[]).join('; '),where:x.where,what:x.what,narration:x.narration,matters:x.matters,sources:x.sources}));
+ return '﻿'+lines.join('\r\n')+'\r\n';
+}
+function download(prefix){
+ const blob=new Blob([exportCSV()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=(prefix||'personas')+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+
+/* ================= tooltip ================= */
+const tipEl=$('#tip');
+function showTipAt(rect,content,isHTML){
+ if(isHTML)tipEl.innerHTML=content;else tipEl.textContent=content;
+ tipEl.style.display='block';tipEl.classList.remove('below');
+ const tw=tipEl.offsetWidth,th=tipEl.offsetHeight,cx=rect.left+rect.width/2;
+ let left=Math.max(6,Math.min(window.innerWidth-tw-6,cx-tw/2)),top=rect.top-th-10;
+ if(top<6){top=rect.bottom+10;tipEl.classList.add('below');}
+ tipEl.style.left=left+'px';tipEl.style.top=top+'px';tipEl.style.setProperty('--px',Math.max(12,Math.min(tw-12,cx-left))+'px');
+}
+function hideTip(){tipEl.style.display='none';}
+document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTipAt(el.getBoundingClientRect(),el.dataset.tip,false);});
+document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip();});
+
+/* ================= modal ================= */
+const modal=$('#modal'),modalBox=$('#modal-box');let modalEsc=null;
+function openModal(html,onEsc){modalBox.innerHTML=html;modal.hidden=false;modalEsc=onEsc||null;hideTip();}
+function closeModal(){modal.hidden=true;modalBox.innerHTML='';modalEsc=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden&&modalEsc)modalEsc();});
+function ask({title,html,buttons}){return new Promise(res=>{
+ openModal(`<div class="sec-title">[${esc(title)}]</div><div class="modal-text">${html}</div><div class="modal-btns">${buttons.map((b,i)=>`<button class="tbtn" data-i="${i}">[${esc(b.label)}]</button>`).join('')}</div>`,()=>{closeModal();res(buttons[0].value);});
+ $$('[data-i]',modalBox).forEach(b=>b.onclick=()=>{closeModal();res(buttons[+b.dataset.i].value);});
+ const last=$$('[data-i]',modalBox).pop();if(last)last.focus();
+});}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2600);}
+
+/* ================= shared helpers (the same in the Personas and the Plotting site) ================= */
+function autogrow(ta){const fit=()=>{ta.style.height='auto';const h=Math.min(ta.scrollHeight+2,320);ta.style.height=h+'px';ta.style.overflowY=ta.scrollHeight+2>320?'auto':'hidden';};ta.addEventListener('input',fit);setTimeout(fit,0);}
+function relName(r){return`${displayName(IDX.char.get(r.from))} — ${displayName(IDX.char.get(r.to))}`;}
+/* ---------- fusing two characters into one ---------- */
+async function fuseCharacters(aId,bId){
+ if(aId===bId)return;
+ if(!(await guard()))return;if(sheet&&!(await e_guard()))return;
+ const A=IDX.char.get(aId),B=IDX.char.get(bId);if(!A||!B)return;
+ const v=await ask({title:'fuse characters',html:`Do you want to fuse <b>${esc(displayName(A))}</b> (${(A.traits||[]).length} traits) and <b>${esc(displayName(B))}</b> (${(B.traits||[]).length} traits) into one character?<br><br>Traits, nationalities and relationships are combined, notes are joined, and a relationship between the two disappears. Which name stays?`,buttons:[{label:'cancel',value:'no'},{label:'keep “'+displayName(A)+'”',value:'a'},{label:'keep “'+displayName(B)+'”',value:'b'}]});
+ if(v!=='a'&&v!=='b')return;
+ const keep=v==='a'?A:B,gone=v==='a'?B:A;
+ keep.traits=[...new Set([...(keep.traits||[]),...(gone.traits||[])])];
+ const nat=[...(keep.nationalities||[])];for(const n of gone.nationalities||[])if(!nat.some(x=>norm(x)===norm(n)))nat.push(n);keep.nationalities=nat;
+ if(!clean(keep.birth_year)&&clean(gone.birth_year))keep.birth_year=gone.birth_year;
+ if(clean(gone.notes))keep.notes=(clean(keep.notes)?keep.notes+'\n\n':'')+'[fused with '+displayName(gone)+']\n'+gone.notes;
+ const join=(a,b)=>[clean(a),clean(b)].filter(Boolean).filter((x,i,arr)=>arr.indexOf(x)===i).join(' / ');
+ const out=[];
+ for(const r of state.relationships){
+  const touchesGone=r.from===gone.id||r.to===gone.id;
+  if(!touchesGone){out.push(r);continue;}
+  const other=r.from===gone.id?r.to:r.from;
+  if(other===keep.id)continue; // the two fused people
+  const ex=state.relationships.find(x=>x!==r&&((x.from===keep.id&&x.to===other)||(x.to===keep.id&&x.from===other)));
+  if(ex){ex.closeness=Math.round((ex.closeness+r.closeness)/2);ex.dating=ex.dating||r.dating;ex.label=join(ex.label,r.label);ex.notes=join(ex.notes,r.notes);continue;}
+  if(r.from===gone.id)r.from=keep.id;else r.to=keep.id;out.push(r);
+ }
+ state.relationships=out;state.characters=state.characters.filter(c=>c.id!==gone.id);
+ if(sheet&&(sheet.id===gone.id||sheet.id===keep.id))sheet=null;
+ reindex();persist();
+ onFused(keep,gone); // each site refreshes its own views
+ toast(`fused into ${displayName(keep)}`);
+}
+
+/* plot: chapters, threads, scenes */
+const THREAD_COLORS=['#d1495b','#2e86ab','#e8a33d','#5c9e6e','#8d6cab','#00838f','#e07a5f','#7d8f3c','#b5657a','#3d5a80'];
+function nextThreadColor(){const used=new Set((state.threads||[]).map(t=>t.color));return THREAD_COLORS.find(c=>!used.has(c))||THREAD_COLORS[(state.threads||[]).length%THREAD_COLORS.length];}
+function chaptersOrdered(st){st=st||state;return (st.chapters||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));}
+function scenesOf(chId,st){st=st||state;return (st.scenes||[]).filter(x=>x.chapter===chId).sort((a,b)=>(a.order||0)-(b.order||0));}
+function renumberPlot(st){st=st||state;chaptersOrdered(st).forEach((c,i)=>c.order=i+1);for(const c of st.chapters||[])scenesOf(c.id,st).forEach((x,i)=>x.order=i+1);}
+// put one item at a position (1 = first) among its siblings and renumber them
+function placeAt(list,item,pos){const rest=list.filter(x=>x!==item).sort((a,b)=>(a.order||0)-(b.order||0));pos=Math.max(1,Math.min(rest.length+1,Math.round(+pos||rest.length+1)));rest.splice(pos-1,0,item);rest.forEach((x,i)=>x.order=i+1);}
+const chName=c=>c&&clean(c.name)?clean(c.name):'untitled chapter';
+const thName=t=>t&&clean(t.name)?clean(t.name):'untitled thread';
+const scName=x=>x&&clean(x.name)?clean(x.name):'untitled scene';
+function hexA(hex,a){if(!/^#[0-9a-f]{6}$/i.test(hex||''))hex='#999999';const p=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return `rgba(${p.join(',')},${a})`;}
+// background of a scene (or a chip): the colour of its thread, or thick stripes when it supports several
+function threadBg(ids,a){const cs=(ids||[]).map(id=>IDX.thread.get(id)).filter(Boolean).map(t=>hexA(t.color,a));if(!cs.length)return '#fff';if(cs.length===1)return cs[0];const w=12;return `repeating-linear-gradient(135deg,${cs.map((c,i)=>`${c} ${i*w}px ${(i+1)*w}px`).join(',')})`;}
+
+/* ================= unsaved-changes guard ================= */
+async function guard(){
+ if(!editor||!editor.dirty)return true;
+ const what=editor.kind==='character'?displayName(editor.draft):relName(editor.draft);
+ const v=await ask({title:'unsaved changes',html:`You changed <b>${esc(what)}</b> but did not save.`,buttons:[{label:'stay',value:'stay'},{label:'discard changes',value:'discard'},{label:'save',value:'save'}]});
+ if(v==='save'){saveEditor();return true;}
+ if(v==='discard'){editor.dirty=false;return true;}
+ return false;
+}
+window.addEventListener('beforeunload',e=>{if((editor&&editor.dirty)||(sheet&&sheet.dirty)){e.preventDefault();e.returnValue='';}});
+
+function onFused(keep,gone){
+ editor=null;if(G.nodes)G.nodes.delete(gone.id);
+ if(!$('#view-network').hidden){tab='characters';selectCharacter(keep.id);renderGraph();}
+ if(!$('#view-editor').hidden){e_fillLists();e_renderTable();e_openItem('character',keep.id);}
+}
+/* ================= routing ================= */
+function route(){
+ const h=location.hash.replace('#','');
+ if(h.startsWith('help'))show('help',h==='help-csv'?'h-csv':null);
+ else if(!loaded)show('upload');
+ else if(h==='editor')show('editor');
+ else show('network');
+}
+const SCROLL={};
+function refreshDrafts(){
+ // drafts without unsaved changes follow what was saved in the other view; deleted items close
+ if(editor&&!editor.dirty){const src=editor.kind==='character'?IDX.char.get(editor.id):state.relationships.find(r=>r.id===editor.id);if(src)editor.draft=JSON.parse(JSON.stringify(src));else editor=null;}
+ if(sheet&&!sheet.dirty){if(sheet.isNew)sheet=null;else{const src=e_source(sheet.kind,sheet.id);if(src){sheet.draft=JSON.parse(JSON.stringify(src));if(sheet.kind==='trait')sheet.draft.opposes=[...(IDX.opp.get(sheet.id)||[])];}else sheet=null;}}
+}
+function show(v,anchor){
+ for(const id of ['tab-body','table-wrap','side']){const el=document.getElementById(id);if(el&&el.offsetParent)SCROLL[id]=el.scrollTop;}
+ reindex();refreshDrafts();
+ for(const id of ['upload','network','editor','help'])$('#view-'+id).hidden=id!==v;
+ $('#m-editor').classList.toggle('current',v==='editor');
+ if(v==='editor'){e_fillLists();e_renderTable();e_renderSide();}
+ $('#menu').hidden=v==='upload';
+ $('#m-network').classList.toggle('current',v==='network');$('#m-help').classList.toggle('current',v==='help');
+ hideTip();
+ if(v==='network'){initGraph();sizeGraph();renderPanel();renderGraph();}
+ if(v==='help'){if(anchor){const el=document.getElementById(anchor);if(el)el.scrollIntoView();}else window.scrollTo(0,0);}
+ requestAnimationFrame(()=>{for(const id of v==='network'?['tab-body']:v==='editor'?['table-wrap','side']:[]){const el=document.getElementById(id);if(el&&SCROLL[id]!=null)el.scrollTop=SCROLL[id];}});
+}
+window.addEventListener('hashchange',route);
+$$('[data-jump]').forEach(a=>a.onclick=()=>{const el=document.getElementById(a.dataset.jump);if(el)el.scrollIntoView();});
+// switching between network and editor keeps your place in both; unsaved changes are settled first
+async function go(v){
+ if(!loaded&&v!=='help'){location.hash='';route();return;}
+ if(v==='network'&&sheet&&!$('#view-editor').hidden){if(!(await e_guard()))return;}
+ if(v==='editor'&&editor&&!$('#view-network').hidden){if(!(await guard()))return;}
+ if(location.hash==='#'+v)route();else location.hash='#'+v;
+}
+['network','editor'].forEach(v=>$('#m-'+v).addEventListener('click',e=>{e.preventDefault();go(v);}));
+
+/* ================= upload ================= */
+const drop=$('#drop'),fileIn=$('#file');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)loadFile(f);});
+fileIn.addEventListener('change',()=>{if(fileIn.files[0])loadFile(fileIn.files[0]);fileIn.value='';});
+$('#start-empty').onclick=()=>{state=emptyState();state.meta.bag=[];state.meta.file='(started from scratch)';loaded=true;editor=null;sheet=null;tab='characters';etab='traits';reindex();persist();location.hash='#network';route();
+ ask({title:'started from scratch',html:'Your bag is empty. Write traits while editing a character (A. characters → + new character → write a new trait), or one by one in <b>editor</b> → [traits] → [+ new]. Every trait gets a profile section, from identity (core) to episodes &amp; rumours (periphery).',buttons:[{label:'ok',value:'ok'}]});};
+async function loadFile(f){
+ const err=$('#upload-err');err.textContent='';
+ let text;try{text=await f.text();}catch(e){err.textContent='this file could not be read.';return;}
+ const{S,rep}=importRows(parseCSV(text),f.name);
+ if(!S.traits.length&&!S.characters.length){err.textContent='no traits or characters found in this file. see the csv conventions.';return;}
+ state=S;loaded=true;editor=null;relFilter=null;tab='characters';reindex();persist();
+ location.hash='#network';route();
+ const sk=rep.skipped.length?`<p class="small">skipped (${rep.skipped.length}):<br>${rep.skipped.slice(0,12).map(esc).join('<br>')}${rep.skipped.length>12?'<br>…':''}</p>`:'';
+ await ask({title:'imported',html:`<p>from <b>${esc(f.name)}</b>${rep.header?'':' (no header row: read as a plain list of traits)'}:</p>
+  <ul class="tree"><li>|</li><li>|— traits in the bag: <span class="val">${rep.traits}</span>${rep.merged?` (${rep.merged} duplicates merged)`:''}</li><li>|</li><li>|— profile sections: <span class="val">${rep.sections}</span></li><li>|</li><li>|— with country markers: <span class="val">${rep.countries}</span></li><li>|</li><li>|— with contradictions: <span class="val">${rep.opposes}</span></li><li>|</li><li>|— characters: <span class="val">${rep.chars}</span></li><li>|</li><li>|— relationships: <span class="val">${rep.rels}</span></li>${rep.chapters||rep.threads||rep.scenes?`<li>|</li><li>|— plot (for The Carrier Bag Theory of Plotting): <span class="val">${rep.chapters}</span> chapters, <span class="val">${rep.threads}</span> threads, <span class="val">${rep.scenes}</span> scenes</li>`:''}</ul>${sk}`,buttons:[{label:'ok',value:'ok'}]});
+}
+
+/* ================= top bar ================= */
+const heroMenu=$('#hero-menu'),dlMenu=$('#dl-menu');
+$('#m-hero').onclick=e=>{e.stopPropagation();if(!loaded)return;dlMenu.hidden=true;heroMenu.hidden=!heroMenu.hidden;};
+$('#m-download').onclick=e=>{e.stopPropagation();if(!loaded)return;heroMenu.hidden=true;dlMenu.hidden=!dlMenu.hidden;};
+document.addEventListener('click',e=>{if(!e.target.closest('.hero')){heroMenu.hidden=true;dlMenu.hidden=true;}});
+$$('[data-dl]').forEach(a=>a.onclick=async e=>{
+ e.stopPropagation();dlMenu.hidden=true;
+ if(!(await guard()))return;if(sheet&&!(await e_guard()))return;
+ refreshDrafts();if(!$('#view-network').hidden)renderPanel();if(!$('#view-editor').hidden){e_renderTable();e_renderSide();}
+ if(a.dataset.dl==='csv')download();else printReport();
+});
+// selecting text inside a clickable row should not open the row
+document.addEventListener('click',e=>{if(selecting()&&e.target.closest&&e.target.closest('.row-item, tr.row, .trait-item')){e.stopPropagation();}},true);
+$$('[data-hero]').forEach(a=>a.onclick=async e=>{e.stopPropagation();heroMenu.hidden=true;const k=a.dataset.hero;
+ if(sheet&&!(await e_guard()))return;
+ if(k==='full')fullReset();else if(k==='choices')choicesReset();else batchDialog();});
+async function fullReset(){
+ const v=await ask({title:'full reset',html:'This deletes every trait, character and relationship stored in this browser and takes you back to the upload page. It cannot be undone.<br><br>Download your csv first to keep working on it later.',buttons:[{label:'cancel',value:'cancel'},{label:'download csv, then reset',value:'dl'},{label:'reset',value:'reset'}]});
+ if(v==='cancel')return;if(v==='dl')download();
+ editor=null;sheet=null;state=emptyState();loaded=false;relFilter=null;tab='characters';reindex();
+ try{localStorage.removeItem(STORE_KEY);}catch(e){}
+ if(G.nodes)G.nodes.clear();
+ location.hash='';route();
+}
+async function choicesReset(){
+ const bag=state.meta&&state.meta.bag;
+ const v=await ask({title:'choices reset',html:`This removes all <b>${state.characters.length}</b> characters and <b>${state.relationships.length}</b> relationships${bag?' and puts the bag back exactly as it was in the uploaded csv (traits you wrote yourself disappear)':''}. It cannot be undone.<br><br>Download your csv first to keep this version.`,buttons:[{label:'cancel',value:'cancel'},{label:'download csv, then reset',value:'dl'},{label:'reset choices',value:'reset'}]});
+ if(v==='cancel')return;if(v==='dl')download();
+ editor=null;sheet=null;relFilter=null;state.characters=[];state.relationships=[];
+ if(bag)state.traits=JSON.parse(JSON.stringify(bag));
+ reindex();persist();if(G.nodes)G.nodes.clear();
+ route();toast('choices reset');
+}
+
+/* ================= panel ================= */
+$$('#ntabs .tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+async function setTab(t){if(t===tab)return;if(!(await guard()))return;editor=null;tab=t;relFilter=null;renderPanel();renderGraph();}
+function renderPanel(){
+ $$('#ntabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const body=$('#tab-body'),st=body.scrollTop;
+ if(tab==='characters')renderCharactersTab();else if(tab==='relationships')renderRelationshipsTab();else renderAnalysisTab();
+ body.scrollTop=st;
+}
+
+/* ---------- A. characters ---------- */
+function renderCharactersTab(){
+ const body=$('#tab-body');
+ const cs=state.characters.slice().sort((a,b)=>(b.traits||[]).length-(a.traits||[]).length||displayName(a).localeCompare(displayName(b)));
+ body.innerHTML=`<div class="sec"><div class="edit-head"><span class="sec-title">[characters] <span class="muted">(${cs.length})</span> ${info('Sorted by how many traits each character has. To fuse two characters into one, drag one by its ⠿ handle onto the other, here or on the network.')}</span><span class="edit-btns"><button class="tbtn" id="new-char">[+ new character]</button></span></div>
+ ${cs.length?`<div class="list">${cs.map(c=>`<div class="row-item${editor&&editor.id===c.id?' sel':''}" data-id="${esc(c.id)}"><span class="grip" draggable="true" title="drag onto another character to fuse them">⠿</span><span class="nm">${esc(displayName(c))}</span><span class="muted small">${(c.traits||[]).length} traits${c.birth_year?' · '+esc(c.birth_year):''}${(c.nationalities||[]).length?' · '+esc(c.nationalities.join(', ')):''}</span></div>`).join('')}</div>`
+ :`<p class="hint">your bag holds ${state.traits.length} traits. create a first character with [+ new character].</p>`}
+ </div><div class="sec" id="editor"${editor&&editor.kind==='character'?'':' hidden'}></div>`;
+ $('#new-char').onclick=newCharacterDialog;
+ $$('.row-item',body).forEach(el=>{
+  el.onclick=e=>{if(e.target.closest('.grip'))return;selectCharacter(el.dataset.id);};
+  const g=$('.grip',el);
+  g.addEventListener('dragstart',e=>{dragSrc='fuse';e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';});
+  el.addEventListener('dragover',e=>{if(dragSrc==='fuse'){e.preventDefault();el.classList.add('fuse-target');}});
+  el.addEventListener('dragleave',()=>el.classList.remove('fuse-target'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('fuse-target');const src=e.dataTransfer.getData('text/plain');if(dragSrc==='fuse'&&src&&src!==el.dataset.id)fuseCharacters(src,el.dataset.id);dragSrc=null;});
+ });
+ if(editor&&editor.kind==='character')renderCharEditor();
+}
+async function selectCharacter(id){
+ if(editor&&editor.kind==='character'&&editor.id===id)return;
+ if(!(await guard()))return;
+ const c=IDX.char.get(id);if(!c)return;
+ if(tab!=='characters'){tab='characters';relFilter=null;}
+ editor={kind:'character',id,draft:JSON.parse(JSON.stringify(c)),dirty:false};
+ renderPanel();renderGraph();
+ const ed=$('#editor');if(ed)ed.scrollIntoView({block:'nearest'});
+}
+function markDirty(){if(!editor)return;editor.dirty=true;$$('.dirty').forEach(el=>el.textContent='(unsaved changes)');}
+function renderCharEditor(){
+ const host=$('#editor');const d=editor.draft;host.hidden=false;
+ const cats=IDX.sections;
+ host.innerHTML=`<div class="edit-head"><span class="sec-title">[editing: <span id="ed-title">${esc(displayName(d))}</span>]</span><span class="edit-btns"><button class="tbtn" data-save>[save]</button><button class="tbtn" id="ed-close">[close]</button></span></div>
+ <div class="field"><label>name</label><input id="ed-name" placeholder="No Name"></div>
+ <div class="field"><label>birth year</label><input id="ed-birth" placeholder="—" inputmode="numeric"></div>
+ <div class="field"><label>nationalities ${info('Countries, regions (e.g. East Asia, West Africa) or unrecognised states (e.g. Somaliland, Kosovo). Type and press enter; anything you type is accepted. Click × to remove.')}</label><div class="chipbox" id="ed-nat"><span class="chips"></span><input list="geo-list" placeholder="type, then enter" autocomplete="off"></div></div>
+ <div class="sub-title"><span class="sec-title">[profile]</span> <span class="muted" id="ed-tcount"></span> ${info('The character as a profile sheet, from core (identity) to periphery (episodes and rumours). Empty sections stay visible. Drag traits from the bag below into this box, or click [+]; each lands in its own section. Drag a trait back to the bag, or click [−], to remove it.')}</div>
+ <div class="dropzone" id="ed-traits"></div>
+ <div class="sub-title"><span class="sec-title">[the bag]</span> <span class="muted small" id="bag-count"></span> ${info('All traits from your file. Greyed traits are already in this character. “used ×2” means two other characters already have the trait (hover to see who); filter with the third menu. ≠ marks a trait that contradicts one the character already has. Place names in braces come from the countries column. Drag a trait by its ⠿ handle, or use [+]; the text itself can be selected and copied.')}</div>
+ <div class="bag-tools"><input id="bag-q" placeholder="search the bag" autocomplete="off"><select id="bag-cat"><option value="">all sections</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select id="bag-use" title="show traits by whether other characters use them"><option value="">used or not</option><option value="free">not used yet</option><option value="used">used by others</option></select></div>
+ <div class="dropzone bag" id="bag-list"></div>
+ <div class="bag-add"><input id="bag-new" placeholder="write a new trait (also goes into the bag)"><select id="bag-new-sec" title="profile section of the new trait"><option value="">section…</option>${cats.filter(c=>c!==UNCAT).map(c=>`<option>${esc(c)}</option>`).join('')}</select><button class="tbtn" id="bag-new-btn">[+ add]</button></div>
+ <div class="sub-title"><span class="sec-title">[notes]</span></div>
+ <textarea id="ed-notes" class="autogrow" placeholder="anything: backstory, scenes, who they are based on…"></textarea>
+ <div class="ed-foot"><span><button class="tbtn" data-save>[save]</button> <span class="dirty">${editor.dirty?'(unsaved changes)':''}</span></span><button class="tbtn" id="ed-del">[delete character]</button></div>`;
+ const nm=$('#ed-name',host);nm.value=d.name||'';nm.oninput=()=>{d.name=nm.value;markDirty();$('#ed-title').textContent=displayName(d);renderGraph();};
+ const by=$('#ed-birth',host);by.value=d.birth_year||'';by.oninput=()=>{d.birth_year=by.value;markDirty();};
+ const no=$('#ed-notes',host);no.value=d.notes||'';no.oninput=()=>{d.notes=no.value;markDirty();};autogrow(no);
+ // nationalities
+ const natBox=$('#ed-nat',host),natIn=$('input',natBox);
+ const renderNat=()=>{$('.chips',natBox).innerHTML=(d.nationalities||[]).map((n,i)=>`<span class="chip">${esc(n)}<button class="tbtn" data-i="${i}" title="remove">×</button></span>`).join('');$$('.chips .tbtn',natBox).forEach(b=>b.onclick=()=>{d.nationalities.splice(+b.dataset.i,1);markDirty();renderNat();});};
+ const addNat=()=>{const v=clean(natIn.value.replace(/[;,|]$/,''));if(!v)return;d.nationalities=d.nationalities||[];if(!d.nationalities.some(x=>norm(x)===norm(v)))d.nationalities.push(v);natIn.value='';markDirty();renderNat();};
+ natIn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===';'||e.key===','){e.preventDefault();addNat();}else if(e.key==='Backspace'&&!natIn.value&&(d.nationalities||[]).length){d.nationalities.pop();markDirty();renderNat();}});
+ natIn.addEventListener('change',()=>{const v=norm(natIn.value);if(v&&$$('#geo-list option').some(o=>norm(o.value)===v))addNat();});
+ natIn.addEventListener('blur',addNat);
+ renderNat();
+ // bag
+ const q=$('#bag-q',host),cat=$('#bag-cat',host);q.value=bagQ;cat.value=bagCat;
+ const use=$('#bag-use',host);use.value=bagUse;
+ q.oninput=()=>{bagQ=q.value;renderBag();};cat.onchange=()=>{bagCat=cat.value;renderBag();};use.onchange=()=>{bagUse=use.value;renderBag();};
+ const nb=$('#bag-new',host),ns=$('#bag-new-sec',host);
+ const addNew=async()=>{const v=clean(nb.value);if(!v)return;
+  if(!ns.value&&!state.traits.some(t=>norm(t.label)===norm(v))){const a=await ask({title:'no section',html:`“${esc(v)}” has no profile section yet, so it will be filed under “${UNCAT}”, at the very edge of the profile.`,buttons:[{label:'choose a section',value:'back'},{label:'add without section',value:'go'}]});if(a!=='go'){ns.focus();return;}}
+  const t=addTraitToBag(v,ns.value);if(!d.traits.includes(t.id))d.traits.push(t.id);nb.value='';markDirty();renderTraitLists();};
+ $('#bag-new-btn',host).onclick=addNew;nb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew();}});
+ // drag and drop between the two boxes
+ const tz=$('#ed-traits',host),bz=$('#bag-list',host);
+ const wireZone=(zone,accept,fn)=>{zone.addEventListener('dragover',e=>{if(dragSrc===accept){e.preventDefault();zone.classList.add('over');}});zone.addEventListener('dragleave',()=>zone.classList.remove('over'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(dragSrc===accept&&id)fn(id);dragSrc=null;});};
+ wireZone(tz,'bag',id=>addTraitToDraft(id));wireZone(bz,'char',id=>removeTraitFromDraft(id));
+ $$('[data-save]',host).forEach(b=>b.onclick=()=>{saveEditor();toast('saved');renderPanel();renderGraph();});
+ $('#ed-close',host).onclick=async()=>{if(await guard()){editor=null;renderPanel();renderGraph();}};
+ $('#ed-del',host).onclick=async()=>{
+  const c=IDX.char.get(editor.id);const nr=state.relationships.filter(r=>r.from===editor.id||r.to===editor.id).length;
+  const v=await ask({title:'delete character',html:`Delete <b>${esc(displayName(c))}</b>?${nr?` Their ${nr} relationship${nr>1?'s':''} will be deleted too.`:''} The traits stay in the bag. This cannot be undone.`,buttons:[{label:'cancel',value:'no'},{label:'delete',value:'yes'}]});
+  if(v!=='yes')return;const id=editor.id;
+  state.characters=state.characters.filter(x=>x.id!==id);state.relationships=state.relationships.filter(r=>r.from!==id&&r.to!==id);
+  editor=null;reindex();persist();renderPanel();renderGraph();
+ };
+ renderTraitLists();
+}
+let dragSrc=null;
+function addTraitToBag(label,cat){const k=norm(label);let t=state.traits.find(x=>norm(x.label)===k);if(t)return t;cat=clean(cat||'');t={id:nextId('T',state.traits),label:clean(label),category:cat,tier:tierFor(cat),countries:[],opposes:[],notes:''};state.traits.push(t);reindex();persist();return t;}
+function addTraitToDraft(id){const d=editor.draft;if(!d.traits.includes(id)){d.traits.push(id);markDirty();renderTraitLists();}}
+function removeTraitFromDraft(id){const d=editor.draft;const i=d.traits.indexOf(id);if(i>=0){d.traits.splice(i,1);markDirty();renderTraitLists();}}
+function traitRow(t,mode,cls,extra){
+ const canDrag=mode==='char'||!/ have/.test(cls||'');
+ return `<div class="trait-item${cls||''}" data-id="${esc(t.id)}">${canDrag?'<span class="grip" draggable="true" title="drag">⠿</span>':'<span class="grip" style="visibility:hidden">⠿</span>'}${mode==='bag'?'<button class="tbtn" data-add title="add to character">[+]</button>':''}<span class="txt">${esc(t.label)}</span>${t.countries&&t.countries.length?`<span class="tag">{${esc(t.countries.join(', '))}}</span>`:''}${extra||''}${mode==='char'?'<button class="tbtn" data-rm title="remove">[−]</button>':''}</div>`;
+}
+function grouped(traits,showEmpty,rowFn){
+ const by=new Map(IDX.sections.map(n=>[n,[]]));
+ for(const t of traits){const n=secOf(t);if(!by.has(n))by.set(n,[]);by.get(n).push(t);}
+ const many=IDX.sections.length>1;let html='';
+ for(const [n,list] of by){
+  if(!list.length&&!showEmpty)continue;
+  if(many)html+=`<div class="sect-h">${esc(n)}${list.length?` <span class="muted">(${list.length})</span>`:''}</div>`;
+  html+=list.length?list.map(rowFn).join(''):'<div class="sect-empty">—</div>';
+ }
+ return html;
+}
+function renderTraitLists(){
+ const d=editor.draft,tz=$('#ed-traits');
+ const ts=d.traits.map(id=>IDX.trait.get(id)).filter(Boolean);
+ tz.innerHTML=grouped(ts,true,t=>traitRow(t,'char'))+(ts.length?'':'<div class="dz-empty">empty character: drag traits here from the bag</div>');
+ $('#ed-tcount').textContent=`(${d.traits.length})`;
+ $$('.trait-item',tz).forEach(el=>{const g=$('.grip',el);if(g)g.addEventListener('dragstart',e=>{dragSrc='char';e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='move';});$('[data-rm]',el).onclick=()=>removeTraitFromDraft(el.dataset.id);});
+ renderBag();
+}
+function usedTag(list){return list&&list.length?`<span class="used" data-tip="${esc('already used by: '+list.map(displayName).join(', '))}">used ×${list.length}</span>`:'';}
+function renderBag(){
+ const d=editor.draft,bz=$('#bag-list');if(!bz)return;
+ const have=new Set(d.traits),opp=new Set();for(const id of d.traits)for(const o of (IDX.opp.get(id)||[]))opp.add(o);
+ const U=usage(d.id);
+ const q=norm(bagQ);
+ const list=state.traits.filter(t=>(!bagCat||secOf(t)===bagCat)&&(!q||norm(t.label).includes(q)||norm((t.countries||[]).join(' ')).includes(q))&&(!bagUse||(bagUse==='used')===U.has(t.id)));
+ $('#bag-count').textContent=`(${list.length} of ${state.traits.length})`;
+ bz.innerHTML=list.length?grouped(list,false,t=>{const mine=have.has(t.id),con=!mine&&opp.has(t.id);let x=usedTag(U.get(t.id));
+  if(con)x+=`<span class="tag" data-tip="${esc('contradicts: '+d.traits.filter(y=>(IDX.opp.get(y)||new Set()).has(t.id)).map(y=>IDX.trait.get(y).label).join(' / '))}">≠</span>`;
+  return traitRow(t,'bag',(mine?' have':'')+(con?' conflict':''),x);}):'<div class="dz-empty">'+(state.traits.length?'nothing matches':'the bag is empty: write a first trait below')+'</div>';
+ $$('.trait-item',bz).forEach(el=>{const g=$('.grip',el);if(g&&g.draggable)g.addEventListener('dragstart',e=>{dragSrc='bag';e.dataTransfer.setData('text/plain',el.dataset.id);e.dataTransfer.effectAllowed='copy';});$('[data-add]',el).onclick=()=>addTraitToDraft(el.dataset.id);});
+}
+function saveEditor(){
+ if(!editor)return;const d=editor.draft;
+ if(editor.kind==='character'){
+  const i=state.characters.findIndex(c=>c.id===editor.id);if(i<0)return;const live=state.characters[i];
+  d.name=clean(d.name);d.birth_year=clean(d.birth_year);d.x=live.x;d.y=live.y;
+  state.characters[i]=JSON.parse(JSON.stringify(d));
+ }else{
+  const i=state.relationships.findIndex(r=>r.id===editor.id);if(i<0)return;
+  d.label=clean(d.label);d.closeness=Math.max(-10,Math.min(10,Math.round(+d.closeness||0)));d.dating=!!d.dating;
+  state.relationships[i]=JSON.parse(JSON.stringify(d));
+ }
+ editor.dirty=false;reindex();persist();
+}
+
+/* ---------- new character dialog ---------- */
+async function newCharacterDialog(){
+ if(!(await guard()))return;
+ const F=features();
+ openModal(`<div class="sec-title">[new character]</div>
+ <div class="field" style="margin-top:12px"><label>name</label><input id="nc-name" placeholder="No Name"></div>
+ <label class="check"><input type="checkbox" id="nc-random" checked>random ${info('Ticked: traits are drawn from the bag for you. Unticked: you get an empty character and add traits by hand.')}</label>
+ <div class="indent" id="nc-ropts">
+  <div class="field"><label>how many traits</label><input type="number" id="nc-n" min="1" max="60" value="6" style="max-width:80px"></div>
+  <label class="check${F.tiers?'':' disabled'}"><input type="checkbox" id="nc-tr"${F.tiers?' checked':' disabled'}>core → periphery ${info('The first traits come from the core of the profile (identity, origin), later ones drift towards the periphery (habits, episodes). Gives few core ideas and more “sand”.')}</label>
+  <div class="indent" id="nc-tropts">
+   <div class="field"><label>halfway after ${info('After this many traits the draw is halfway out to the periphery. Higher = more core traits, lower = more sand sooner.')}</label><input type="range" id="nc-half" min="1" max="10" step="1" value="2"><span id="nc-half-v" style="width:36px">2</span></div>
+  </div>
+  ${F.tiers?'':'<div class="small" style="color:var(--grey);margin:-4px 0 6px 22px">your csv has no sections with tiers</div>'}
+  <label class="check${F.countries?'':' disabled'}"><input type="checkbox" id="nc-st"${F.countries?'':' disabled'}>stereotyped ${info('Leans the draw towards traits marked for a country, region or unrecognised state (countries column). The place is also added to the nationalities.')}</label>
+  <div class="indent" id="nc-stopts">
+   <div class="field"><label>country / region</label><input id="nc-country" list="geo-list" autocomplete="off" placeholder="e.g. China, Arab world"></div>
+   <div class="field"><label>bias ${info('0 = the country makes no difference. 1 = use every matching trait available and leave out traits marked for other places.')}</label><input type="range" id="nc-bias" min="0" max="1" step="0.05" value="0.5"><span id="nc-bias-v" style="width:36px">0.50</span></div>
+  </div>
+  ${F.countries?'':'<div class="small" style="color:var(--grey);margin:-4px 0 6px 22px">your csv has no countries markers</div>'}
+  <label class="check${F.opposes?'':' disabled'}"><input type="checkbox" id="nc-lg"${F.opposes?' checked':' disabled'}>logical ${info('Avoids drawing traits that contradict each other (opposes column).')}</label>
+  <div class="indent" id="nc-lgopts">
+   <div class="field"><label>weight ${info('1 = contradictions never happen. 0.5 = about half are allowed through. 0 = no effect.')}</label><input type="range" id="nc-w" min="0" max="1" step="0.05" value="1"><span id="nc-w-v" style="width:36px">1.00</span></div>
+  </div>
+  ${F.opposes?'':'<div class="small" style="color:var(--grey);margin:-4px 0 6px 22px">your csv has no opposes markers</div>'}
+ </div>
+ <div class="modal-btns"><button class="tbtn" id="nc-cancel">[cancel]</button><button class="tbtn" id="nc-create">[create]</button></div>`,closeModal);
+ const rnd=$('#nc-random'),st=$('#nc-st'),lg=$('#nc-lg'),tr=$('#nc-tr');
+ const sync=()=>{
+  const r=rnd.checked;$('#nc-ropts').classList.toggle('disabled',!r);$('#nc-n').disabled=!r;
+  st.disabled=!r||!F.countries;lg.disabled=!r||!F.opposes;tr.disabled=!r||!F.tiers;
+  const to=r&&tr.checked&&F.tiers;$('#nc-tropts').classList.toggle('disabled',!to);$('#nc-half').disabled=!to;
+  const so=r&&st.checked&&F.countries,lo=r&&lg.checked&&F.opposes;
+  $('#nc-stopts').classList.toggle('disabled',!so);$('#nc-country').disabled=!so;$('#nc-bias').disabled=!so;
+  $('#nc-lgopts').classList.toggle('disabled',!lo);$('#nc-w').disabled=!lo;
+ };
+ [rnd,st,lg,tr].forEach(x=>x.onchange=sync);sync();
+ $('#nc-half').oninput=e=>$('#nc-half-v').textContent=e.target.value;
+ $('#nc-bias').oninput=e=>$('#nc-bias-v').textContent=(+e.target.value).toFixed(2);
+ $('#nc-w').oninput=e=>$('#nc-w-v').textContent=(+e.target.value).toFixed(2);
+ $('#nc-cancel').onclick=closeModal;
+ $('#nc-name').focus();
+ $('#nc-create').onclick=()=>{
+  const c={id:nextId('C',state.characters),name:clean($('#nc-name').value),birth_year:'',nationalities:[],traits:[],notes:'',x:null,y:null};
+  if(rnd.checked){
+   const n=Math.max(1,Math.min(60,parseInt($('#nc-n').value,10)||6));
+   const useSt=st.checked&&!st.disabled,country=clean($('#nc-country').value);
+   const chosenPlaces=useSt&&country?splitList(country):[];
+   const b=useSt&&chosenPlaces.length?+$('#nc-bias').value:0;
+   const w=lg.checked&&!lg.disabled?+$('#nc-w').value:0;
+   c.traits=drawTraits(n,{places:chosenPlaces,bias:b,logic:w,half:tr.checked&&!tr.disabled?+$('#nc-half').value:0});
+   if(chosenPlaces.length)c.nationalities=chosenPlaces.slice();
+  }
+  state.characters.push(c);reindex();persist();closeModal();
+  editor={kind:'character',id:c.id,draft:JSON.parse(JSON.stringify(c)),dirty:false};
+  renderPanel();renderGraph();
+  const ed=$('#editor');if(ed)ed.scrollIntoView({block:'nearest'});
+ };
+}
+function drawTraits(n,o){
+ o=o||{};const places=o.places||[],bias=o.bias||0,logic=o.logic||0,half=o.half||0;
+ const S=IDX.sections.filter(x=>x!==UNCAT).length||1;
+ const chosen=[],taken=new Set(),oppOfChosen=new Set();
+ for(let k=0;k<n;k++){
+  const aim=half>0?S*(1-Math.pow(2,-k/half)):null;
+  let total=0;const ws=[];
+  for(const t of state.traits){
+   if(taken.has(t.id)){ws.push(0);continue;}
+   let w=1;
+   if(aim!=null){const r=IDX.rank.get(secOf(t));w*=secOf(t)===UNCAT?Math.exp(-1.6*(S-1-aim)):Math.exp(-1.6*Math.abs(r-aim));}
+   if(places.length&&bias>0){const tagged=t.countries&&t.countries.length;if(tagged&&geoMatch(t.countries,places))w*=1+30*bias;else if(tagged)w*=1-bias;}
+   if(logic>0&&oppOfChosen.has(t.id))w*=1-logic;
+   ws.push(w);total+=w;
+  }
+  if(total<=0)break;
+  let r=Math.random()*total,i=0;for(;i<ws.length;i++){r-=ws[i];if(r<=0&&ws[i]>0)break;}
+  if(i>=ws.length){i=ws.length-1;while(i>0&&!(ws[i]>0))i--;}
+  const t=state.traits[i];chosen.push(t.id);taken.add(t.id);for(const x of (IDX.opp.get(t.id)||[]))oppOfChosen.add(x);
+ }
+ return chosen;
+}
+/* ---------- hero: create batch ---------- */
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function bagPlaces(){const m=new Map();for(const t of state.traits)for(const c of (t.countries||[]))if(!m.has(norm(c)))m.set(norm(c),c);return [...m.values()];}
+function makeEdges(N,model,k,beta,groups){
+ // returns array of [i,j] index pairs, i<j
+ const E=new Set(),add=(a,b)=>{if(a!==b)E.add(a<b?a+'-'+b:b+'-'+a);};
+ if(N<2)return [];
+ if(model==='random'){const p=Math.min(1,k/(N-1));for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(Math.random()<p)add(i,j);}
+ else if(model==='smallworld'){
+  const ord=shuffle([...Array(N).keys()]),h=Math.max(1,Math.min(Math.floor((N-1)/2),Math.round(k/2)));
+  const edges=[];for(let i=0;i<N;i++)for(let d=1;d<=h;d++)edges.push([ord[i],ord[(i+d)%N]]);
+  for(const [a,b] of edges){if(Math.random()<beta){let c,tries=0;do{c=Math.floor(Math.random()*N);tries++;}while((c===a||E.has(Math.min(a,c)+'-'+Math.max(a,c)))&&tries<50);if(tries<50){add(a,c);continue;}}add(a,b);}
+ }
+ else if(model==='hubs'){
+  const m=Math.max(1,Math.round(k/2)),deg=new Array(N).fill(0);const ord=shuffle([...Array(N).keys()]);
+  for(let x=1;x<N;x++){const v=ord[x],pool=ord.slice(0,x);const picks=new Set();const want=Math.min(m,pool.length);
+   while(picks.size<want){let tot=0;for(const u of pool)if(!picks.has(u))tot+=deg[u]+1;let r=Math.random()*tot;for(const u of pool){if(picks.has(u))continue;r-=deg[u]+1;if(r<=0){picks.add(u);break;}}}
+   for(const u of picks){add(u,v);deg[u]++;deg[v]++;}}
+ }
+ else{ // groups
+  const g=Math.max(1,Math.min(N,groups)),grp=shuffle([...Array(N).keys()]).map((v,i)=>[v,i%g]);const gi=new Map(grp);
+  const size=N/g,pin=Math.min(1,0.8*k/Math.max(1,size-1)),pout=g>1?Math.min(1,0.2*k/Math.max(1,N-size)):0;
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(Math.random()<(gi.get(i)===gi.get(j)?pin:pout))add(i,j);
+ }
+ return [...E].map(x=>x.split('-').map(Number));
+}
+async function batchDialog(){
+ if(!(await guard()))return;
+ if(location.hash!=='#network'){location.hash='#network';route();}
+ const F=features(),places=bagPlaces();
+ const ck=(id,on,dis,label,tip)=>`<label class="check${dis?' disabled':''}"><input type="checkbox" id="${id}"${on&&!dis?' checked':''}${dis?' disabled':''}>${label} ${info(tip)}</label>`;
+ const rng=(id,label,tip,min,max,step,val,w)=>`<div class="field"><label>${label}${tip?' '+info(tip):''}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><span id="${id}-v" style="width:${w||40}px;text-align:right">${val}</span></div>`;
+ openModal(`<div class="sec-title">[create batch]</div>
+ <p class="hint">a random group of people, added to the ones you already have.</p>
+ <div class="grp">[people]</div>
+ <div class="field"><label>how many</label><input type="number" id="b-n" min="1" max="80" value="8" style="max-width:80px"></div>
+ <div class="field"><label>names</label><select id="b-names"><option value="none">none (No Name)</option><option value="num">Persona 1, 2, 3…</option></select></div>
+ ${ck('b-birth',false,false,'random birth years','Each person gets a birth year picked at random between the two years.')}
+ <div class="indent" id="b-birth-o"><div class="field"><label>between</label><input type="number" id="b-y1" value="1998" style="max-width:80px"> and <input type="number" id="b-y2" value="2006" style="max-width:80px"></div></div>
+ <div class="field"><label>nationalities ${info('none: no nationality. one place: everybody gets the same one. mix: each person gets one of the places marked in your bag (countries column). With a place set, the draw leans towards matching traits by the bias.')}</label><select id="b-nat"><option value="none">none</option><option value="one">one place for everybody</option><option value="mix"${places.length?'':' disabled'}>mix of places in the bag (${places.length})</option></select></div>
+ <div class="indent" id="b-nat-o">
+  <div class="field" id="b-place-f"><label>place</label><input id="b-place" list="geo-list" autocomplete="off" placeholder="e.g. East Asia"></div>
+  ${rng('b-bias','stereotype bias','0 = the place makes no difference to the traits. 1 = use every trait marked for the place and leave out traits marked for other places.',0,1,0.05,'0.50')}
+ </div>
+ <div class="grp">[traits]</div>
+ <div class="field"><label>traits per person</label><input type="number" id="b-tmin" min="0" max="60" value="4" style="max-width:64px"> to <input type="number" id="b-tmax" min="0" max="60" value="9" style="max-width:64px"></div>
+ ${ck('b-tr',true,!F.tiers,'core → periphery','First traits from the core of the profile, later ones drift to the periphery.')}
+ <div class="indent" id="b-tr-o">${rng('b-half','halfway after','After this many traits the draw is halfway out to the periphery.',1,10,1,2)}</div>
+ ${ck('b-lg',true,!F.opposes,'logical','Avoids combining contradictory traits (opposes column).')}
+ <div class="indent" id="b-lg-o">${rng('b-w','weight','1 = contradictions never happen, 0 = no effect.',0,1,0.05,'1.00')}</div>
+ <div class="grp">[relationships]</div>
+ ${ck('b-net',true,false,'create relationships','Without this, the batch is just a group of unconnected people.')}
+ <div class="indent" id="b-net-o">
+  <div class="field"><label>shape ${info('random: every pair has the same chance. small world: everyone knows their neighbours, plus a few shortcuts. hubs: a few very popular people, many on the edges. groups: tight cliques with few links between them.')}</label><select id="b-model"><option value="random">random</option><option value="smallworld" selected>small world</option><option value="hubs">hubs</option><option value="groups">groups</option></select></div>
+  ${rng('b-k','per person','How many relationships each person has on average.',0.5,10,0.5,3)}
+  <div id="b-beta-f">${rng('b-beta','shortcuts','Share of links that jump across the group instead of to a neighbour.',0,1,0.05,'0.20')}</div>
+  <div id="b-g-f">${rng('b-g','groups','How many cliques.',2,8,1,3)}</div>
+  ${rng('b-mood','mood','Average closeness of the new relationships, from −10 (hostile) to +10 (close).',-10,10,1,2)}
+  ${rng('b-spread','spread','How much feelings vary around the mood. 0 = all the same.',0,10,1,4)}
+  ${rng('b-dating','dating','Share of relationships that are dating.',0,0.5,0.05,'0.10')}
+  ${ck('b-old',false,!state.characters.length,'also connect to existing characters','The shape is built over old and new people together; only links that touch a new person are added.')}
+ </div>
+ <div class="modal-btns"><button class="tbtn" id="b-cancel">[cancel]</button><button class="tbtn" id="b-create">[create]</button></div>`,closeModal);
+ const M=$('#modal-box');
+ const sync=()=>{
+  const on=(id,cond)=>{const el=$('#'+id);el.classList.toggle('disabled',!cond);$$('input,select',el).forEach(i=>i.disabled=!cond);};
+  on('b-birth-o',$('#b-birth').checked);
+  const nat=$('#b-nat').value;on('b-nat-o',nat!=='none');$('#b-place-f').hidden=nat!=='one';
+  $('#b-bias').disabled=nat==='none'||!F.countries;
+  on('b-tr-o',$('#b-tr').checked&&F.tiers);on('b-lg-o',$('#b-lg').checked&&F.opposes);
+  on('b-net-o',$('#b-net').checked);if(!state.characters.length)$('#b-old').disabled=true;
+  const md=$('#b-model').value;$('#b-beta-f').hidden=md!=='smallworld';$('#b-g-f').hidden=md!=='groups';
+ };
+ $$('input,select',M).forEach(el=>{el.addEventListener('change',sync);el.addEventListener('input',()=>{const v=$('#'+el.id+'-v');if(v)v.textContent=+el.step<1?(+el.value).toFixed(2):(+el.value>0&&el.id==='b-mood'?'+':'')+el.value;});});
+ sync();
+ $('#b-cancel').onclick=closeModal;
+ $('#b-create').onclick=()=>{
+  const n=Math.max(1,Math.min(80,parseInt($('#b-n').value,10)||1));
+  let tmin=Math.max(0,parseInt($('#b-tmin').value,10)||0),tmax=Math.max(0,parseInt($('#b-tmax').value,10)||0);if(tmax<tmin)[tmin,tmax]=[tmax,tmin];
+  const nat=$('#b-nat').value,place=clean($('#b-place').value),bias=+$('#b-bias').value;
+  const half=$('#b-tr').checked&&F.tiers?+$('#b-half').value:0,logic=$('#b-lg').checked&&F.opposes?+$('#b-w').value:0;
+  let y1=parseInt($('#b-y1').value,10),y2=parseInt($('#b-y2').value,10);if(y2<y1)[y1,y2]=[y2,y1];
+  const numbered=$('#b-names').value==='num';
+  let pn=0;for(const c of state.characters){const m=/^Persona (\d+)$/.exec(c.name||'');if(m)pn=Math.max(pn,+m[1]);}
+  const fresh=[];
+  for(let i=0;i<n;i++){
+   const pl=nat==='one'?(place?splitList(place):[]):nat==='mix'&&places.length?[places[Math.floor(Math.random()*places.length)]]:[];
+   const c={id:nextId('C',state.characters),name:numbered?'Persona '+(++pn):'',birth_year:$('#b-birth').checked&&isFinite(y1)&&isFinite(y2)?String(y1+Math.floor(Math.random()*(y2-y1+1))):'',nationalities:pl.slice(),
+    traits:drawTraits(tmin+Math.floor(Math.random()*(tmax-tmin+1)),{places:pl,bias:pl.length?bias:0,logic,half}),notes:'',x:null,y:null};
+   state.characters.push(c);fresh.push(c);reindex();
+  }
+  let made=0;
+  if($('#b-net').checked){
+   const old=$('#b-old').checked?state.characters.filter(c=>!fresh.includes(c)):[];
+   const pool=[...old,...fresh],isNew=new Set(fresh.map(c=>c.id));
+   const have=new Set(state.relationships.map(r=>[r.from,r.to].sort().join('|')));
+   const edges=makeEdges(pool.length,$('#b-model').value,+$('#b-k').value,+$('#b-beta').value,+$('#b-g').value);
+   const mood=+$('#b-mood').value,spread=+$('#b-spread').value,dat=+$('#b-dating').value;
+   for(const [i,j] of edges){const a=pool[i],b=pool[j];if(!isNew.has(a.id)&&!isNew.has(b.id))continue;const key=[a.id,b.id].sort().join('|');if(have.has(key))continue;have.add(key);
+    state.relationships.push({id:nextId('R',state.relationships),from:a.id,to:b.id,label:'',closeness:Math.max(-10,Math.min(10,Math.round(mood+spread*gauss()))),dating:Math.random()<dat,notes:''});made++;}
+  }
+  reindex();persist();closeModal();editor=null;renderPanel();renderGraph();
+  toast(`added ${fresh.length} people and ${made} relationships`);
+ };
+}
+
+/* ---------- B. relationships ---------- */
+function renderRelationshipsTab(){
+ const body=$('#tab-body');
+ let rels=state.relationships;if(relFilter)rels=rels.filter(r=>r.from===relFilter||r.to===relFilter);
+ body.innerHTML=`<div class="sec"><div class="edit-head"><span class="sec-title">[relationships] <span class="muted">(${state.relationships.length})</span></span></div>
+ <p class="hint">drag a line from one character to another to connect them. click a line to edit it. click a character to list only their relationships.</p>
+ ${relFilter?`<p class="small">showing relationships of <b>${esc(displayName(IDX.char.get(relFilter)))}</b> · <button class="tbtn" id="rf-clear">[show all]</button></p>`:''}
+ ${rels.length?`<div class="list">${rels.map(r=>`<div class="row-item${editor&&editor.id===r.id?' sel':''}" data-id="${esc(r.id)}"><svg class="swatch" width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="${ccolor(r.closeness)}" stroke-width="${r.dating?5:2}"/></svg><span class="nm">${esc(relName(r))}</span><span class="muted small">${fmtC(r.closeness)}${r.dating?' · dating':''}${r.label?' · '+esc(r.label):''}</span></div>`).join('')}</div>`:`<p class="muted small">${state.characters.length<2?'create at least two characters in [A. characters] first.':'no relationships yet.'}</p>`}
+ </div><div class="sec" id="editor"${editor&&editor.kind==='relationship'?'':' hidden'}></div>`;
+ const rf=$('#rf-clear');if(rf)rf.onclick=()=>{relFilter=null;renderPanel();};
+ $$('.row-item',body).forEach(el=>el.onclick=()=>selectRelationship(el.dataset.id));
+ if(editor&&editor.kind==='relationship')renderRelEditor();
+}
+async function selectRelationship(id){
+ if(editor&&editor.kind==='relationship'&&editor.id===id)return;
+ if(!(await guard()))return;
+ const r=state.relationships.find(x=>x.id===id);if(!r)return;
+ if(tab!=='relationships'){tab='relationships';relFilter=null;}
+ editor={kind:'relationship',id,draft:JSON.parse(JSON.stringify(r)),dirty:false};
+ renderPanel();renderGraph();const ed=$('#editor');if(ed)ed.scrollIntoView({block:'nearest'});
+}
+async function connect(a,b){
+ if(a===b)return;
+ const ex=state.relationships.find(r=>(r.from===a&&r.to===b)||(r.from===b&&r.to===a));
+ if(ex){selectRelationship(ex.id);return;}
+ if(!(await guard()))return;
+ const r={id:nextId('R',state.relationships),from:a,to:b,label:'',closeness:0,dating:false,notes:''};
+ state.relationships.push(r);persist();
+ editor={kind:'relationship',id:r.id,draft:JSON.parse(JSON.stringify(r)),dirty:false};
+ renderPanel();renderGraph();
+}
+function renderRelEditor(){
+ const host=$('#editor'),d=editor.draft;host.hidden=false;
+ host.innerHTML=`<div class="edit-head"><span class="sec-title">[editing: ${esc(relName(d))}]</span><span class="edit-btns"><button class="tbtn" data-save>[save]</button><button class="tbtn" id="ed-close">[close]</button></span></div>
+ <div class="field"><label>name ${info('Optional short name for the relationship: siblings, roommates, rivals, exes…')}</label><input id="rl-label" placeholder="e.g. roommates"></div>
+ <div class="field"><label>closeness ${info('From −10 (hostile, red, pushed apart) through 0 (neutral, grey) to +10 (very close, green, pulled together). In network analysis, every value except 0 counts as a tie.')}</label><input type="range" id="rl-cl" min="-10" max="10" step="1"><span id="rl-cl-v" style="width:34px;text-align:right"></span></div>
+ <div class="field"><label></label><svg width="100%" height="12" style="flex:1"><line id="rl-sw" x1="2" y1="6" x2="98%" y2="6"/></svg></div>
+ <label class="check"><input type="checkbox" id="rl-dating">dating ${info('Romantic or sexual relationship. The line becomes bold. A dating pair also counts as a tie in network analysis, even at closeness 0.')}</label>
+ <div class="sub-title"><span class="sec-title">[notes]</span></div>
+ <textarea id="rl-notes" class="autogrow" placeholder="how they met, what happened between them…"></textarea>
+ <div class="ed-foot"><span><button class="tbtn" data-save>[save]</button> <span class="dirty">${editor.dirty?'(unsaved changes)':''}</span></span><button class="tbtn" id="ed-del">[delete relationship]</button></div>`;
+ const lb=$('#rl-label',host),cl=$('#rl-cl',host),dt=$('#rl-dating',host),no=$('#rl-notes',host);
+ const sw=()=>{$('#rl-cl-v').textContent=fmtC(+d.closeness);const l=$('#rl-sw');l.setAttribute('stroke',ccolor(d.closeness));l.setAttribute('stroke-width',d.dating?6:2);};
+ lb.value=d.label||'';cl.value=d.closeness;dt.checked=!!d.dating;no.value=d.notes||'';sw();autogrow(no);
+ lb.oninput=()=>{d.label=lb.value;markDirty();};
+ cl.oninput=()=>{d.closeness=+cl.value;markDirty();sw();renderGraph();};
+ dt.onchange=()=>{d.dating=dt.checked;markDirty();sw();renderGraph();};
+ no.oninput=()=>{d.notes=no.value;markDirty();};
+ $$('[data-save]',host).forEach(b=>b.onclick=()=>{saveEditor();toast('saved');renderPanel();renderGraph();});
+ $('#ed-close',host).onclick=async()=>{if(await guard()){editor=null;renderPanel();renderGraph();}};
+ $('#ed-del',host).onclick=async()=>{
+  const v=await ask({title:'delete relationship',html:`Delete the relationship <b>${esc(relName(d))}</b>? This cannot be undone.`,buttons:[{label:'cancel',value:'no'},{label:'delete',value:'yes'}]});
+  if(v!=='yes')return;state.relationships=state.relationships.filter(r=>r.id!==editor.id);editor=null;persist();renderPanel();renderGraph();
+ };
+}
+
+/* ---------- C. network analysis ---------- */
+function tieGraph(){
+ const ids=state.characters.map(c=>c.id),ix=new Map(ids.map((id,i)=>[id,i]));
+ const adj=ids.map(()=>new Set()),sign=new Map();let pos=0,neg=0,zero=0,dat=0;
+ for(const r of state.relationships){const a=ix.get(r.from),b=ix.get(r.to);if(a==null||b==null||a===b)continue;
+  if(r.dating)dat++;if(!isTie(r)){zero++;continue;}if(r.closeness<0)neg++;else pos++;
+  adj[a].add(b);adj[b].add(a);sign.set(Math.min(a,b)+'-'+Math.max(a,b),r.closeness<0?-1:1);}
+ return{ids,adj,sign,pos,neg,zero,dat};
+}
+function bfs(adj,s){const d=new Array(adj.length).fill(-1);d[s]=0;const q=[s];for(let h=0;h<q.length;h++){const u=q[h];for(const v of adj[u])if(d[v]<0){d[v]=d[u]+1;q.push(v);}}return d;}
+function comps(adj){const seen=new Array(adj.length).fill(false),out=[];for(let i=0;i<adj.length;i++){if(seen[i])continue;const c=[i];seen[i]=true;for(let h=0;h<c.length;h++)for(const v of adj[c[h]])if(!seen[v]){seen[v]=true;c.push(v);}out.push(c);}return out;}
+const mEdges=adj=>adj.reduce((s,x)=>s+x.size,0)/2;
+function subAdj(adj,nodes){const ix=new Map(nodes.map((v,i)=>[v,i]));return nodes.map(v=>{const s=new Set();for(const w of adj[v])if(ix.has(w))s.add(ix.get(w));return s;});}
+function clusteringC(adj){const n=adj.length;if(!n)return null;let sum=0;for(let i=0;i<n;i++){const nb=[...adj[i]],k=nb.length;if(k<2)continue;let e=0;for(let a=0;a<k;a++)for(let b=a+1;b<k;b++)if(adj[nb[a]].has(nb[b]))e++;sum+=2*e/(k*(k-1));}return sum/n;}
+function globalEff(adj){const n=adj.length;if(n<2)return null;let s=0;for(let i=0;i<n;i++){const d=bfs(adj,i);for(let j=0;j<n;j++)if(j!==i&&d[j]>0)s+=1/d[j];}return s/(n*(n-1));}
+function localEff(adj){const n=adj.length;if(n<2)return null;let s=0;for(let i=0;i<n;i++){const nb=[...adj[i]];if(nb.length<2)continue;s+=globalEff(subAdj(adj,nb));}return s/n;}
+function avgPath(adj){const cs=comps(adj).sort((a,b)=>b.length-a.length);const c=cs[0]||[];if(c.length<2)return null;const A=subAdj(adj,c),n=A.length;let s=0;for(let i=0;i<n;i++){const d=bfs(A,i);for(let j=0;j<n;j++)if(j!==i)s+=d[j];}return s/(n*(n-1));}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function randomAdj(n,m,rnd){const adj=Array.from({length:n},()=>new Set());const all=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)all.push([i,j]);for(let k=0;k<m&&k<all.length;k++){const r=k+Math.floor(rnd()*(all.length-k));[all[k],all[r]]=[all[r],all[k]];const[a,b]=all[k];adj[a].add(b);adj[b].add(a);}return adj;}
+function sigma(adj){const n=adj.length,m=mEdges(adj);if(n<4||m===0||2*m/n<=1)return null;const C=clusteringC(adj),L=avgPath(adj);if(C==null||!L)return null;const rnd=mulberry(n*7919+m);let Cr=0,Lr=0,k=0;for(let t=0;t<10;t++){const A=randomAdj(n,m,rnd),l=avgPath(A);if(l==null)continue;Cr+=clusteringC(A);Lr+=l;k++;}if(!k)return null;Cr/=k;Lr/=k;if(Cr===0||Lr===0)return null;return(C/Cr)/(L/Lr);}
+function balance(T){const n=T.adj.length;let tri=0,bal=0;const s=(a,b)=>T.sign.get(Math.min(a,b)+'-'+Math.max(a,b));for(let i=0;i<n;i++)for(const j of T.adj[i]){if(j<=i)continue;for(const k of T.adj[j]){if(k<=j||!T.adj[i].has(k))continue;tri++;if(s(i,j)*s(j,k)*s(i,k)>0)bal++;}}return{tri,bal};}
+const METRICS=[
+ {label:'clustering',def:'How often two people who both know someone also know each other. It averages, over all characters, the share of their pairs of contacts who are connected too.',formula:'C = (1/n) Σ_i 2e_i / (k_i(k_i − 1)), e_i = ties among i’s neighbours',v:T=>T.adj.length?clusteringC(T.adj):null},
+ {label:'global efficiency',def:'How easily news could travel across the whole cast, passed from person to person. It averages the inverse distance between every pair of characters, so unreachable pairs count as 0.',formula:'E_glob = 1/(n(n − 1)) Σ_{i≠j} 1/d_ij',v:T=>globalEff(T.adj)},
+ {label:'local efficiency',def:'How well a character’s circle stays connected if that character disappears from the story. It is the global efficiency of each character’s neighbourhood, averaged over all characters.',formula:'E_loc = (1/n) Σ_i E_glob(G_i), G_i = subgraph of i’s neighbours',v:T=>localEff(T.adj)},
+ {label:'number of nodes',def:'The number of characters. Characters without any tie are included.',formula:'n',v:T=>T.adj.length,int:true},
+ {label:'number of edges',def:'The number of pairs with a tie (closeness ≠ 0, or dating). Each pair counts once, whether the tie is positive or negative.',formula:'m',v:T=>mEdges(T.adj),int:true},
+ {label:'average degree',def:'How many ties a character has on average. Below 1, most people are loners.',formula:'k̄ = 2m / n',v:T=>T.adj.length?2*mEdges(T.adj)/T.adj.length:null},
+ {label:'density',def:'The share of all possible pairs that actually have a tie. 1 means everybody is tied to everybody.',formula:'D = 2m / (n(n − 1))',v:T=>{const n=T.adj.length;return n<2?null:2*mEdges(T.adj)/(n*(n-1));}},
+ {label:'average shortest path length',def:'How many steps it takes, on average, to get from one character to another. It is computed inside the largest connected group, since unreachable pairs have no distance.',formula:'L = 1/(n_c(n_c − 1)) Σ_{i≠j} d_ij, over the largest component of n_c nodes',v:T=>avgPath(T.adj)},
+ {label:'number of connected components',def:'How many separate groups the cast breaks into. A character without ties counts as a group of their own.',formula:'count of maximal connected subgraphs',v:T=>T.adj.length?comps(T.adj).length:null,int:true},
+ {label:'small-world coefficient (σ)',def:'Compares the cast with random networks of the same size and number of ties. A value above 1 means a small world: much more clustered than chance, with similarly short paths.',formula:'σ = (C / C_r) / (L / L_r), C_r and L_r = averages over 10 random graphs with the same n and m',v:T=>sigma(T.adj)},
+ {label:'balanced triangles',def:'Among trios where all three are tied, the share that is stable: all friends, or two friends sharing an enemy. Unbalanced trios (my friend’s friend is my enemy) are where stories tend to find tension.',formula:'balanced if sign(ij)·sign(jk)·sign(ik) > 0 (Heider); sign − if closeness < 0, else +',v:T=>{const b=balance(T);return b.tri?{text:`${b.bal} / ${b.tri} (${Math.round(100*b.bal/b.tri)}%)`}:null;}},
+];
+function fmtV(v,m){if(v==null||(typeof v==='number'&&!isFinite(v)))return'—';if(typeof v==='object')return v.text;return m.int?String(v):(+v).toFixed(3);}
+function renderAnalysisTab(){
+ const T=tieGraph(),n=T.ids.length,body=$('#tab-body');
+ const deg=T.ids.map((id,i)=>({id,k:T.adj[i].size})).sort((a,b)=>b.k-a.k||displayName(IDX.char.get(a.id)).localeCompare(displayName(IDX.char.get(b.id))));
+ const items=METRICS.map(m=>`<li>|— <span class="mname" data-tip="${esc(m.def+'\n\n'+m.formula)}">${esc(m.label)}</span>: <span class="val">${fmtV(m.v(T),m)}</span></li>`).join('<li>|</li>');
+ body.innerHTML=`<div class="sec"><div class="edit-head"><span class="sec-title">[measurements] ${info('Network measures need yes/no ties: every relationship with closeness ≠ 0 (or marked dating) counts as one tie, whatever its strength or sign. The canvas shows exactly these ties. Hover a measurement name for its definition and formula.')}</span></div>
+ <ul class="tree"><li>|</li>${items}</ul>
+ ${n<3?'<p class="muted small">this network has too few characters to make some of the calculations</p>':''}</div>
+ <div class="sec"><div class="sec-title">[ties]</div><ul class="tree"><li>|</li><li>|— positive: <span class="val">${T.pos}</span></li><li>|</li><li>|— negative: <span class="val">${T.neg}</span></li><li>|</li><li>|— neutral (0), not counted: <span class="val">${T.zero}</span></li><li>|</li><li>|— dating: <span class="val">${T.dat}</span></li></ul></div>
+ <div class="sec"><div class="sec-title">[most connected] ${info('Characters ranked by degree: how many ties they have.')}</div>
+ ${n?`<ol style="margin:8px 0 0;padding-left:26px">${deg.slice(0,10).map(x=>`<li>${esc(displayName(IDX.char.get(x.id)))} <span class="muted">(${x.k})</span></li>`).join('')}</ol>`:'<p class="muted small">no characters yet.</p>'}</div>`;
+}
+
+/* ================= graph ================= */
+const G={};
+function initGraph(){
+ if(G.svg)return;
+ if(typeof d3==='undefined'){$('#empty-graph').hidden=false;$('#empty-graph').textContent='the drawing library (d3) could not load. check the internet connection and reload.';return;}
+ G.svg=d3.select('#graph');G.root=G.svg.append('g');
+ G.gL=G.root.append('g').attr('class','links');G.gH=G.root.append('g');G.gT=G.root.append('g');G.gN=G.root.append('g').attr('class','nodes');
+ G.zoom=d3.zoom().scaleExtent([0.25,4]).on('zoom',e=>{G.root.attr('transform',e.transform);hideTip();});
+ G.svg.call(G.zoom).on('dblclick.zoom',null);
+ G.nodes=new Map();G.W=800;G.H=600;
+ G.sim=d3.forceSimulation([])
+  .force('charge',d3.forceManyBody().strength(-320).distanceMax(520))
+  .force('collide',d3.forceCollide(R+9))
+  .force('x',d3.forceX(()=>G.W/2).strength(0.045))
+  .force('y',d3.forceY(()=>G.H/2).strength(0.06))
+  .force('link',d3.forceLink([]))
+  .alphaDecay(0.035).on('tick',tick).on('end',storePositions);
+ G.drag=d3.drag().clickDistance(4)
+  .on('start',function(e,d){hideTip();if(tab==='relationships'){G.linking=d;G.tmp=G.gT.append('line').attr('class','tmp').attr('x1',d.x).attr('y1',d.y).attr('x2',d.x).attr('y2',d.y);}else{if(!e.active)G.sim.alphaTarget(0.15).restart();d.fx=d.x;d.fy=d.y;}})
+  .on('drag',function(e,d){if(G.linking){const[px,py]=d3.pointer(e.sourceEvent,G.root.node());G.tmp.attr('x1',d.x).attr('y1',d.y).attr('x2',px).attr('y2',py);const t=nodeAt(px,py,d);G.nodeSel.classed('target',n=>n===t);}else{d.fx=clampX(e.x);d.fy=clampY(e.y);
+    if(tab==='characters'){const t=nodeAt(d.fx,d.fy,d,R*0.9);if(G.fuseT&&G.fuseT!==t){if(!G.fuseT.pinned){G.fuseT.fx=null;G.fuseT.fy=null;}G.fuseT=null;}if(t&&!G.fuseT){G.fuseT=t;t.fx=t.x;t.fy=t.y;}G.nodeSel.classed('target',n=>n===G.fuseT);}}})
+  .on('end',function(e,d){if(G.linking){const[px,py]=d3.pointer(e.sourceEvent,G.root.node());const t=nodeAt(px,py,d);G.tmp.remove();G.tmp=null;G.linking=null;G.nodeSel.classed('target',false);if(t)connect(d.id,t.id);}else{if(!e.active)G.sim.alphaTarget(0);d.fx=null;d.fy=null;const t=G.fuseT;G.fuseT=null;G.nodeSel.classed('target',false);if(t){t.fx=null;t.fy=null;fuseCharacters(d.id,t.id);}storePositions();}});
+ $('#zoom-in').onclick=()=>G.zoom.scaleBy(G.svg,1.25);
+ $('#zoom-out').onclick=()=>G.zoom.scaleBy(G.svg,0.8);
+ $('#zoom-reset').onclick=()=>G.zoom.transform(G.svg,d3.zoomIdentity);
+ window.addEventListener('resize',()=>{if(!$('#view-network').hidden){sizeGraph();G.sim.alpha(0.2).restart();}});
+}
+function sizeGraph(){if(!G.svg)return;const r=$('#graph-area').getBoundingClientRect();if(r.width>0){G.W=r.width;G.H=r.height;}}
+const clampX=x=>Math.max(R+2,Math.min(G.W-R-2,x)),clampY=y=>Math.max(R+2,Math.min(G.H-R-2,y));
+function nodeAt(x,y,not,rad){let best=null,bd=(rad||R+6)*(rad||R+6);for(const n of G.nodes.values()){if(n===not)continue;const d=(n.x-x)**2+(n.y-y)**2;if(d<bd){bd=d;best=n;}}return best;}
+function storePositions(){if(!G.nodes)return;let ch=false;for(const c of state.characters){const n=G.nodes.get(c.id);if(n){const x=Math.round(n.x),y=Math.round(n.y);if(c.x!==x||c.y!==y){c.x=x;c.y=y;ch=true;}}}if(ch)persist();}
+function initialPos(c){
+ if(c.x!=null&&c.y!=null&&isFinite(c.x)&&isFinite(c.y))return{x:clampX(c.x),y:clampY(c.y)};
+ const rel=state.relationships.find(r=>(r.from===c.id&&G.nodes.has(r.to))||(r.to===c.id&&G.nodes.has(r.from)));
+ if(rel){const o=G.nodes.get(rel.from===c.id?rel.to:rel.from);return{x:clampX(o.x+(Math.random()-.5)*90),y:clampY(o.y+(Math.random()-.5)*90)};}
+ return{x:G.W/2+(Math.random()-.5)*160,y:G.H/2+(Math.random()-.5)*160};
+}
+const relView=r=>(editor&&editor.kind==='relationship'&&editor.id===r.id)?editor.draft:r;
+const charView=c=>(editor&&editor.kind==='character'&&editor.id===c.id)?editor.draft:c;
+function wrapName(name){
+ const words=name.split(' ');const lines=[];let cur='';
+ for(const w of words){if(!cur)cur=w;else if((cur+' '+w).length<=9)cur+=' '+w;else{lines.push(cur);cur=w;}}
+ if(cur)lines.push(cur);
+ let out=lines.slice(0,3).map(l=>l.length>10?l.slice(0,9)+'…':l);
+ if(lines.length>3)out[2]=out[2].replace(/…?$/,'…');
+ return out;
+}
+function renderGraph(){
+ if(!G.svg)return;
+ const area=$('#graph-area');area.classList.remove('mode-characters','mode-relationships','mode-analysis');area.classList.add('mode-'+tab);
+ const keep=new Set(state.characters.map(c=>c.id));
+ for(const id of [...G.nodes.keys()])if(!keep.has(id))G.nodes.delete(id);
+ let added=false;
+ for(const c of state.characters)if(!G.nodes.has(c.id)){const p=initialPos(c);G.nodes.set(c.id,{id:c.id,x:p.x,y:p.y});added=true;}
+ const nodes=[...G.nodes.values()];
+ const links=state.relationships.filter(r=>G.nodes.has(r.from)&&G.nodes.has(r.to)).map(r=>({id:r.id,r,source:G.nodes.get(r.from),target:G.nodes.get(r.to)}));
+ const sig=nodes.map(n=>n.id).join(',')+'|'+links.map(l=>l.id+':'+l.r.closeness).join(',');
+ G.sim.nodes(nodes);
+ G.sim.force('link').links(links).distance(l=>170-11*(+l.r.closeness||0)).strength(l=>Math.min(0.5,0.1+0.035*Math.abs(+l.r.closeness||0)));
+ if(sig!==G.sig){G.sim.alpha(added?0.6:0.3).restart();G.sig=sig;}
+ const ana=tab==='analysis';
+ G.linkSel=G.gL.selectAll('line').data(links,d=>d.id).join('line')
+  .attr('stroke',d=>ana?'#000':ccolor(relView(d.r).closeness))
+  .attr('stroke-width',d=>ana?1.5:(relView(d.r).dating?6:2))
+  .attr('display',d=>ana&&!isTie(d.r)?'none':null)
+  .classed('sel',d=>!!(editor&&editor.kind==='relationship'&&editor.id===d.id));
+ G.hitSel=G.gH.selectAll('line').data(links,d=>d.id).join('line')
+  .attr('stroke','transparent').attr('stroke-width',14).style('cursor','pointer')
+  .attr('display',d=>ana&&!isTie(d.r)?'none':null)
+  .on('mouseenter',function(e,d){G.linkSel.filter(l=>l.id===d.id).classed('hover',true);const v=relView(d.r);showTipAt({left:e.clientX,right:e.clientX,top:e.clientY-4,bottom:e.clientY+4,width:0},`<b>${esc(relName(v))}</b>\ncloseness ${fmtC(+v.closeness)}${v.dating?' · dating':''}${v.label?' · '+esc(v.label):''}`,true);})
+  .on('mouseleave',function(e,d){G.linkSel.filter(l=>l.id===d.id).classed('hover',false);hideTip();})
+  .on('click',(e,d)=>{hideTip();selectRelationship(d.id);});
+ G.nodeSel=G.gN.selectAll('g.node').data(nodes,d=>d.id).join(enter=>{const g=enter.append('g').attr('class','node');g.append('circle').attr('r',R);g.append('text');return g;})
+  .call(G.drag)
+  .classed('sel',d=>!!(editor&&editor.kind==='character'&&editor.id===d.id)||(tab==='relationships'&&relFilter===d.id))
+  .each(function(d){const c=IDX.char.get(d.id);const n=c?(charView(c).traits||[]).length:0;d3.select(this).select('circle').attr('stroke-width',strokeFor(n));})
+  .on('click',(e,d)=>onNodeClick(d))
+  .on('mouseenter',function(e,d){onNodeHover(d,this,true);})
+  .on('mouseleave',function(e,d){onNodeHover(d,this,false);});
+ G.nodeSel.select('text').each(function(d){
+  const c=IDX.char.get(d.id);const lines=wrapName(displayName(c?charView(c):null));
+  const t=d3.select(this);t.selectAll('tspan').remove();
+  lines.forEach((l,i)=>t.append('tspan').attr('x',0).attr('dy',i===0?(-(lines.length-1)*6.5+4)+'px':'13px').text(l));
+ });
+ tick();
+ // legend + empty state
+ const L=$('#legend');
+ const ln=(c,w)=>`<svg width="30" height="10"><line x1="1" y1="5" x2="29" y2="5" stroke="${c}" stroke-width="${w}"/></svg>`;
+ const sw=(c,w,len)=>`<svg width="${len||22}" height="10"><line x1="1" y1="5" x2="${(len||22)-1}" y2="5" stroke="${c}" stroke-width="${w}"/></svg>`;
+ const circle='<svg width="22" height="14"><circle cx="11" cy="7" r="6" fill="#fff" stroke="#000"/></svg>';
+ const thin='<svg width="22" height="14"><circle cx="11" cy="7" r="6" fill="#fff" stroke="#000" stroke-width="0.75"/></svg>',thick='<svg width="22" height="16"><circle cx="11" cy="8" r="6" fill="#fff" stroke="#000" stroke-width="3.5"/></svg>';
+ if(tab==='characters')L.innerHTML=`${circle}a person · click to open<br>${thin}${thick}thicker circle, more traits<br><span class="lg-note">drop one person on another to fuse them</span>`;
+ else if(tab==='relationships')L.innerHTML=`drag from one person to another to connect<br>${[-10,-5,0,5,10].map(c=>sw(ccolor(c),2,14)).join('')} hostile → close<br>${sw('#000',6)}dating<br><span class="lg-note">closer feeling, closer on screen</span>`;
+ else L.innerHTML=`${sw('#000',1.5)}connected (neutral ones hidden)<br><span class="lg-note">hover a person to see their circle</span>`;
+ const eg=$('#empty-graph');eg.hidden=state.characters.length>0;if(!state.characters.length)eg.textContent='no characters yet. create one in [A. characters], or a whole group with hero ▾ → create batch.';
+}
+function tick(){
+ if(!G.nodeSel)return;
+ for(const n of G.sim.nodes()){n.x=clampX(n.x);n.y=clampY(n.y);}
+ const set=s=>s.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+ set(G.linkSel);set(G.hitSel);
+ G.nodeSel.attr('transform',d=>`translate(${d.x},${d.y})`);
+}
+function onNodeClick(d){
+ if(tab==='characters')selectCharacter(d.id);
+ else if(tab==='relationships'){relFilter=relFilter===d.id?null:d.id;renderPanel();renderGraph();}
+}
+function tipProfile(tr){
+ const by=new Map();for(const t of tr){const n=secOf(t);if(!by.has(n))by.set(n,[]);by.get(n).push(t);}
+ let out=[],shown=0;
+ for(const n of IDX.sections){const l=by.get(n);if(!l)continue;if(shown>=7){break;}
+  out.push(`<b>${esc(n)}</b>`);for(const t of l){if(shown>=7)break;out.push('· '+esc(t.label.length>64?t.label.slice(0,62)+'…':t.label));shown++;}}
+ if(tr.length>shown)out.push(`… ${tr.length-shown} more`);
+ return out.join('\n');
+}
+function onNodeHover(d,el,on){
+ if(G.linking)return;
+ if(!on){hideTip();if(tab==='analysis'){G.nodeSel.classed('faded',false);G.linkSel.classed('faded',false);}return;}
+ const c=IDX.char.get(d.id);if(!c)return;const v=charView(c);
+ const tr=(v.traits||[]).map(id=>IDX.trait.get(id)).filter(Boolean);
+ const html=`<b>${esc(displayName(v))}</b>${v.birth_year?' · '+esc(v.birth_year):''}${(v.nationalities||[]).length?'\n'+esc(v.nationalities.join(', ')):''}\n${tr.length?tipProfile(tr):'<span class="muted">no traits</span>'}`;
+ showTipAt(el.getBoundingClientRect(),html,true);
+ if(tab==='analysis'){
+  const nb=new Set([d.id]);for(const r of state.relationships)if(isTie(r)){if(r.from===d.id)nb.add(r.to);if(r.to===d.id)nb.add(r.from);}
+  G.nodeSel.classed('faded',n=>!nb.has(n.id));G.linkSel.classed('faded',l=>!(l.r.from===d.id||l.r.to===d.id));
+ }
+}
+
+
+/* ================= pdf report (printed from a hidden frame: “save as pdf” in the print dialog) ================= */
+function reportSVG(){
+ const cs=state.characters;if(!cs.length)return '';
+ let pts=cs.map(c=>{const n=G.nodes&&G.nodes.get(c.id);return{c,x:n?n.x:c.x,y:n?n.y:c.y};});
+ if(pts.some(p=>p.x==null||!isFinite(p.x))){const k=pts.length;pts=pts.map((p,i)=>({c:p.c,x:300+250*Math.cos(2*Math.PI*i/k),y:300+250*Math.sin(2*Math.PI*i/k)}));}
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs)-R-8,y0=Math.min(...ys)-R-8,w=Math.max(...xs)-x0+R+8,h=Math.max(...ys)-y0+R+8;
+ const P=new Map(pts.map(p=>[p.c.id,p]));
+ const lines=state.relationships.filter(r=>P.has(r.from)&&P.has(r.to)).map(r=>{const a=P.get(r.from),b=P.get(r.to);return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${ccolor(r.closeness)}" stroke-width="${r.dating?6:2}" stroke-linecap="round"/>`;}).join('');
+ const nodes=pts.map(p=>{const ls=wrapName(displayName(p.c));return `<g transform="translate(${p.x},${p.y})"><circle r="${R}" fill="#fff" stroke="#000" stroke-width="${strokeFor((p.c.traits||[]).length)}"/><text text-anchor="middle" font-size="11" font-family="Courier New, monospace">${ls.map((l,i)=>`<tspan x="0" dy="${i===0?(-(ls.length-1)*6.5+4):13}">${esc(l)}</tspan>`).join('')}</text></g>`;}).join('');
+ return `<svg viewBox="${x0} ${y0} ${w} ${h}" width="100%" style="max-height:150mm">${lines}${nodes}</svg>`;
+}
+function reportHTML(){
+ reindex();const T=tieGraph(),today=new Date().toISOString().slice(0,10);
+ const rels=c=>state.relationships.filter(r=>r.from===c.id||r.to===c.id);
+ const deg=new Map(T.ids.map((id,i)=>[id,T.adj[i].size]));
+ const cs=state.characters.slice().sort((a,b)=>(b.traits||[]).length-(a.traits||[]).length||displayName(a).localeCompare(displayName(b)));
+ const sw=(c,w)=>`<svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/></svg>`;
+ const profile=c=>{const ts=(c.traits||[]).map(id=>IDX.trait.get(id)).filter(Boolean);const by=new Map(IDX.sections.map(n=>[n,[]]));for(const t of ts){if(!by.has(secOf(t)))by.set(secOf(t),[]);by.get(secOf(t)).push(t);}
+  return [...by].map(([n,l])=>`<div class="sec"><b>${esc(n)}</b>${l.length?'<ul>'+l.map(t=>`<li>${esc(t.label)}</li>`).join('')+'</ul>':'<div class="none">—</div>'}</div>`).join('');};
+ const person=c=>`<div class="person"><h3>${esc(displayName(c))}</h3>
+  <p class="meta">${[c.birth_year?'born '+esc(c.birth_year):'',(c.nationalities||[]).length?esc(c.nationalities.join(', ')):'',`${(c.traits||[]).length} traits`,`${deg.get(c.id)||0} ties`].filter(Boolean).join(' · ')}</p>
+  ${profile(c)}
+  <div class="sec"><b>relationships</b>${rels(c).length?'<ul>'+rels(c).map(r=>{const o=IDX.char.get(r.from===c.id?r.to:r.from);return `<li>${sw(ccolor(r.closeness),r.dating?5:2)} ${esc(displayName(o))}: ${r.label?esc(r.label)+', ':''}closeness ${fmtC(r.closeness)}${r.dating?', dating':''}${r.notes?' ('+esc(r.notes)+')':''}</li>`;}).join('')+'</ul>':'<div class="none">—</div>'}</div>
+  ${clean(c.notes)?`<div class="sec"><b>notes</b><p class="notes">${esc(c.notes)}</p></div>`:''}</div>`;
+ const U=usage();
+ const secRows=IDX.sections.map(n=>{const l=state.traits.filter(t=>secOf(t)===n);return `<tr><td>${esc(n)}</td><td class="n">${l.length}</td><td class="n">${l.filter(t=>U.has(t.id)).length}</td></tr>`;}).join('');
+ return `<!doctype html><html><head><meta charset="utf-8"><title>personas-report-${today}</title><style>
+ @page{size:A4;margin:16mm 15mm}
+ body{font-family:"Courier New",Courier,monospace;font-size:10pt;line-height:1.4;color:#000}
+ h1{font-size:16pt;margin:0 0 4px}h2{font-size:12.5pt;border-bottom:1px solid #000;padding-bottom:3px;margin:22px 0 8px}
+ h3{font-size:11.5pt;margin:0 0 2px}.meta{color:#555;margin:0 0 8px}.sub{color:#555;margin:0 0 14px}
+ table{border-collapse:collapse;width:100%;font-size:9pt}td,th{border:1px solid #000;padding:3px 5px;text-align:left;vertical-align:top}td.n{text-align:right}
+ ul{margin:2px 0 6px 0;padding-left:16px}li{margin:1px 0}.sec{margin:4px 0}.none{color:#999;margin:0 0 4px 16px}
+ .person{border-top:1px solid #000;padding-top:10px;margin-top:14px}h3,.meta,h2{break-after:avoid}.sec{break-inside:avoid}li{break-inside:avoid}.notes{white-space:pre-wrap;margin:2px 0}
+ .newpage{break-before:page}.legend{font-size:9pt;color:#333}.legend svg{vertical-align:middle}
+ </style></head><body>
+ <h1>The Carrier Bag Theory of Personas</h1>
+ <p class="sub">report of ${today}${state.meta&&state.meta.file?' · from '+esc(state.meta.file):''} · ${state.characters.length} characters · ${state.relationships.length} relationships · ${state.traits.length} traits in the bag</p>
+ <h2>the network</h2>
+ ${reportSVG()||'<p>no characters yet.</p>'}
+ <p class="legend">${sw(ccolor(-10),2)} hostile (−10) ${sw(ccolor(0),2)} neutral (0) ${sw(ccolor(10),2)} close (+10) ${sw('#000',6)} dating · the thicker a circle, the more traits the character has</p>
+ <h2>measurements</h2>
+ <table><tr><th>measure</th><th>value</th><th>what it means</th></tr>${METRICS.map(m=>`<tr><td>${esc(m.label)}</td><td class="n">${fmtV(m.v(T),m)}</td><td>${esc(m.def)}</td></tr>`).join('')}</table>
+ <p class="legend">Every relationship with a closeness other than 0, or marked dating, counts as one tie. Ties: ${T.pos} positive, ${T.neg} negative, ${T.zero} neutral (not counted), ${T.dat} dating.</p>
+ <h2 class="newpage">characters</h2>
+ <p class="legend">Ordered by number of traits. Each profile runs from core (identity) to periphery (episodes and rumours); empty sections are shown as —.</p>
+ ${cs.map(person).join('')||'<p>no characters yet.</p>'}
+ <h2 class="newpage">relationships</h2>
+ <table><tr><th>between</th><th>and</th><th>name</th><th>closeness</th><th>dating</th><th>notes</th></tr>${state.relationships.map(r=>`<tr><td>${esc(displayName(IDX.char.get(r.from)))}</td><td>${esc(displayName(IDX.char.get(r.to)))}</td><td>${esc(r.label||'')}</td><td class="n">${fmtC(r.closeness)}</td><td>${r.dating?'yes':''}</td><td>${esc(r.notes||'')}</td></tr>`).join('')}</table>
+ <h2>the bag</h2>
+ <table><tr><th>section (core → periphery)</th><th>traits</th><th>used by a character</th></tr>${secRows}</table>
+ </body></html>`;
+}
+function printReport(){
+ const old=document.getElementById('report-frame');if(old)old.remove();
+ const f=document.createElement('iframe');f.id='report-frame';f.setAttribute('aria-hidden','true');
+ f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+ document.body.appendChild(f);
+ f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){toast('could not open the print dialog');}};
+ f.srcdoc=reportHTML();
+ toast('choose “save as pdf” in the print dialog');
+}
+
+/* ================= sheet view ================= */
+let sheet=null,etab='traits',e_sortKey=null,e_sortDir=1,e_query='';
+function e_commit(){reindex();persist();e_fillLists();}
+function e_fillLists(){
+ const U=usage();
+ $('#trait-list').innerHTML=state.traits.map(t=>{const n=(U.get(t.id)||[]).length;return `<option value="${esc(t.label)}" label="${esc(secOf(t)+(n?' · used by '+n:' · not used yet'))}">`;}).join('');
+ $('#sect-list').innerHTML=IDX.sections.filter(s=>s!==UNCAT).map(s=>`<option value="${esc(s)}">`).join('');
+ const tl=$('#thread-list');if(tl)tl.innerHTML=(state.threads||[]).map(t=>`<option value="${esc(thName(t))}" label="${esc(t.id)}">`).join('');
+}
+const e_secTier=name=>{const t=state.traits.find(x=>secOf(x)===name&&x.tier!=null&&isFinite(x.tier));return t?t.tier:null;};
+
+function e_itemName(){const d=sheet.draft,k=sheet.kind;return k==='trait'?(d.label||'new trait'):k==='character'?displayName(d):k==='section'?d.name:k==='chapter'?chName(d):k==='thread'?thName(d):k==='scene'?scName(d):relName(d);}
+async function e_guard(){
+ if(!sheet||!sheet.dirty)return true;
+ const v=await ask({title:'unsaved changes',html:`You changed <b>${esc(e_itemName())}</b> but did not save.`,buttons:[{label:'stay',value:'stay'},{label:'discard changes',value:'discard'},{label:'save',value:'save'}]});
+ if(v==='save')return e_saveItem();
+ if(v==='discard'){sheet.dirty=false;return true;}
+ return false;
+}
+function e_dirty(){if(!sheet)return;sheet.dirty=true;sheet.since=sheet.since||Date.now();$$('.dirty').forEach(el=>el.textContent='(unsaved changes)');}
+
+/* ---------- tables ---------- */
+const e_HEAD={traits:['id','text','section','tier','countries','≠','used'],sections:['order','section','tier','traits'],characters:['id','name','born','nationalities','traits','relationships'],relationships:['id','from','to','name','closeness','dating'],chapters:['#','name','threads','scenes','summary'],threads:['id','name','colour','chapters','scenes','summary'],scenes:['chapter','#','name','threads','where']};
+const short=(t,n)=>{t=clean(t);return t.length>n?t.slice(0,n-1)+'…':t;};
+const thList=ids=>(ids||[]).map(id=>thName(IDX.thread.get(id))).join(', ');
+function e_rows(){
+ if(etab==='traits'){const u=new Map();for(const c of state.characters)for(const id of c.traits||[])u.set(id,(u.get(id)||0)+1);
+  return state.traits.map(t=>({id:t.id,c:[[t.id,'id'],[t.label],[secOf(t)],[t.tier??'','num'],[(t.countries||[]).join(', ')],[(IDX.opp.get(t.id)||new Set()).size||'','num'],[u.get(t.id)||'','num']]}));}
+ if(etab==='sections')return IDX.sections.map((s,i)=>({id:s,c:[[i+1,'num'],[s],[tierFor(s)??'','num'],[state.traits.filter(t=>secOf(t)===s).length,'num']]}));
+ if(etab==='characters'){const rc=new Map();for(const r of state.relationships){rc.set(r.from,(rc.get(r.from)||0)+1);rc.set(r.to,(rc.get(r.to)||0)+1);}
+  return state.characters.map(c=>({id:c.id,c:[[c.id,'id'],[displayName(c)],[c.birth_year||'','num'],[(c.nationalities||[]).join(', ')],[(c.traits||[]).length,'num'],[rc.get(c.id)||'','num']]}));}
+ if(etab==='chapters')return chaptersOrdered().map(c=>({id:c.id,c:[[c.order,'num'],[chName(c)],[thList(c.threads)],[scenesOf(c.id).length,'num'],[short(c.summary,60)]]}));
+ if(etab==='threads')return state.threads.map(t=>({id:t.id,c:[[t.id,'id'],[thName(t)],[t.color||'','','col'],[state.chapters.filter(c=>(c.threads||[]).includes(t.id)).length,'num'],[state.scenes.filter(x=>(x.threads||[]).includes(t.id)).length,'num'],[short(t.summary,60)]]}));
+ if(etab==='scenes')return chaptersOrdered().flatMap(c=>scenesOf(c.id).map(x=>({id:x.id,c:[[c.order+' · '+chName(c)],[x.order,'num'],[scName(x)],[thList(x.threads)],[short(x.where,40)]]})));
+ return state.relationships.map(r=>({id:r.id,c:[[r.id,'id'],[displayName(IDX.char.get(r.from))],[displayName(IDX.char.get(r.to))],[r.label||''],[r.closeness,'num','cl'],[r.dating?'yes':'']]}));
+}
+function e_renderTable(){
+ $$('#etabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===etab));
+ let rs=e_rows();const total=rs.length;const q=norm(e_query);
+ if(q)rs=rs.filter(r=>r.c.some(c=>norm(c[0]).includes(q)));
+ if(e_sortKey!=null)rs.sort((a,b)=>{const x=a.c[e_sortKey][0],y=b.c[e_sortKey][0];const ex=x===''||x==null,ey=y===''||y==null;if(ex||ey)return ex&&ey?0:ex?1:-1;const nx=parseFloat(x),ny=parseFloat(y);const r=(isFinite(nx)&&isFinite(ny))?nx-ny:String(x).localeCompare(String(y));return r*e_sortDir;});
+ $('#count').textContent=`${rs.length}${rs.length!==total?' of '+total:''}`;
+ $('#new-row').hidden=etab==='sections';
+ const sel=sheet&&sheet.kind===e_kindOf(etab)?sheet.id:null;
+ $('#table-wrap').innerHTML=`<table class="grid"><thead><tr>${e_HEAD[etab].map((h,i)=>`<th data-i="${i}">${esc(h)}${e_sortKey===i?(e_sortDir>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rs.map(r=>`<tr class="row${r.id===sel?' sel':''}" data-id="${esc(r.id)}">${r.c.map(c=>`<td class="${c[1]||''}">${c[2]==='cl'?`<svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" stroke="${ccolor(c[0])}" stroke-width="2"/></svg>${fmtC(+c[0])}`:c[2]==='col'?`<svg width="22" height="8" style="vertical-align:middle;margin-right:5px"><line x1="1" y1="4" x2="21" y2="4" stroke="${esc(c[0])}" stroke-width="5"/></svg>${esc(c[0])}`:esc(c[0])}</td>`).join('')}</tr>`).join('')}</tbody></table>${rs.length?'':'<p class="muted small" style="padding:14px">nothing here yet.</p>'}`;
+ $$('th',$('#table-wrap')).forEach(th=>th.onclick=()=>{const i=+th.dataset.i;if(e_sortKey===i)e_sortDir=-e_sortDir;else{e_sortKey=i;e_sortDir=1;}e_renderTable();});
+ $$('tr.row',$('#table-wrap')).forEach(tr=>tr.onclick=()=>e_openItem(e_kindOf(etab),tr.dataset.id));
+}
+const e_kindOf=t=>({traits:'trait',sections:'section',characters:'character',relationships:'relationship',chapters:'chapter',threads:'thread',scenes:'scene'})[t];
+$$('#etabs .tab').forEach(b=>b.onclick=async()=>{if(b.dataset.tab===etab)return;etab=b.dataset.tab;e_sortKey=null;e_sortDir=1;e_renderTable();});
+$('#q').oninput=e=>{e_query=e.target.value;e_renderTable();};
+$('#new-row').onclick=()=>e_newItem(e_kindOf(etab));
+
+/* ---------- open / new / save / delete ---------- */
+function e_source(kind,id){
+ if(kind==='trait')return IDX.trait.get(id);if(kind==='character')return IDX.char.get(id);if(kind==='relationship')return state.relationships.find(r=>r.id===id);
+ if(kind==='section')return IDX.sections.includes(id)?{name:id,tier:tierFor(id),orig:id}:null;
+ if(kind==='chapter')return IDX.chapter.get(id);if(kind==='thread')return IDX.thread.get(id);if(kind==='scene')return IDX.scene.get(id);
+}
+async function e_openItem(kind,id){
+ if(sheet&&sheet.kind===kind&&sheet.id===id)return;
+ if(!(await e_guard()))return;const s=e_source(kind,id);if(!s)return;
+ const want={trait:'traits',section:'sections',character:'characters',relationship:'relationships',chapter:'chapters',thread:'threads',scene:'scenes'}[kind];
+ if(etab!==want){etab=want;e_sortKey=null;}
+ sheet={kind,id,draft:JSON.parse(JSON.stringify(s)),dirty:false};
+ if(kind==='trait')sheet.draft.opposes=[...(IDX.opp.get(id)||[])];
+ e_renderTable();e_renderSide();
+}
+async function e_newItem(kind){
+ if(!(await e_guard()))return;
+ if(kind==='relationship'&&state.characters.length<2){toast('you need at least two characters');return;}
+ if(kind==='scene'&&!state.chapters.length){toast('add a chapter first');return;}
+ let d;
+ if(kind==='trait')d={id:nextId('T',state.traits),label:'',category:'',tier:null,countries:[],opposes:[],notes:''};
+ else if(kind==='character')d={id:nextId('C',state.characters),name:'',birth_year:'',nationalities:[],traits:[],notes:'',x:null,y:null};
+ else if(kind==='chapter')d={id:nextId('CH',state.chapters),name:'',order:state.chapters.length+1,threads:[],summary:'',notes:''};
+ else if(kind==='thread')d={id:nextId('TH',state.threads),name:'',color:nextThreadColor(),summary:'',notes:''};
+ else if(kind==='scene'){const ch=chaptersOrdered().at(-1);d={id:nextId('SC',state.scenes),name:'',chapter:ch.id,order:scenesOf(ch.id).length+1,threads:[],where:'',what:'',narration:'',matters:'',sources:''};}
+ else d={id:nextId('R',state.relationships),from:state.characters[0].id,to:state.characters[1].id,label:'',closeness:0,dating:false,notes:''};
+ sheet={kind,id:d.id,draft:d,dirty:true,isNew:true};e_renderTable();e_renderSide();
+}
+function e_warn(msg){ask({title:'cannot save',html:msg,buttons:[{label:'ok',value:'ok'}]});return false;}
+async function e_saveItem(){
+ const d=sheet.draft,k=sheet.kind;
+ if(k==='trait'){
+  d.label=clean(d.label);if(!d.label)return e_warn('A trait needs a text.');
+  const dup=state.traits.find(t=>t.id!==d.id&&norm(t.label)===norm(d.label));if(dup)return e_warn(`This text is already in the bag as ${esc(dup.id)}.`);
+  d.category=clean(d.category);
+  if(!d.category){const a=await ask({title:'no section',html:`“${esc(d.label)}” has no profile section, so it will be filed under “${UNCAT}”, at the very edge of every profile. Save it anyway?`,buttons:[{label:'choose a section',value:'back'},{label:'save without section',value:'go'}]});if(a!=='go'){const c=$('#f-cat');if(c)c.focus();return false;}}
+  d.tier=tierFor(d.category);
+  const opp=new Set(d.opposes.filter(x=>x!==d.id&&IDX.trait.has(x)));
+  for(const t of state.traits)if(t.id!==d.id){t.opposes=(t.opposes||[]).filter(x=>x!==d.id||opp.has(t.id));}
+  d.opposes=[...opp];
+  const i=state.traits.findIndex(t=>t.id===d.id);if(i>=0)state.traits[i]=JSON.parse(JSON.stringify(d));else state.traits.push(JSON.parse(JSON.stringify(d)));
+ }else if(k==='character'){
+  d.name=clean(d.name);d.birth_year=clean(d.birth_year);
+  const i=state.characters.findIndex(c=>c.id===d.id);if(i>=0){d.x=state.characters[i].x;d.y=state.characters[i].y;state.characters[i]=JSON.parse(JSON.stringify(d));}else state.characters.push(JSON.parse(JSON.stringify(d)));
+ }else if(k==='relationship'){
+  if(d.from===d.to)return e_warn('A relationship needs two different people.');
+  const dup=state.relationships.find(r=>r.id!==d.id&&((r.from===d.from&&r.to===d.to)||(r.from===d.to&&r.to===d.from)));if(dup)return e_warn(`These two already have a relationship (${esc(dup.id)}).`);
+  d.label=clean(d.label);d.closeness=Math.max(-10,Math.min(10,Math.round(+d.closeness||0)));
+  const i=state.relationships.findIndex(r=>r.id===d.id);if(i>=0)state.relationships[i]=JSON.parse(JSON.stringify(d));else state.relationships.push(JSON.parse(JSON.stringify(d)));
+ }else if(k==='chapter'||k==='thread'||k==='scene'){
+  if(!savePlotItem(k,d))return false;
+ }else{
+  const name=clean(d.name);if(!name)return e_warn('A section needs a name.');
+  const tier=d.tier===''||d.tier==null||!isFinite(+d.tier)?null:+d.tier;
+  const exists=name!==d.orig&&state.traits.some(t=>secOf(t)===name);
+  const finalTier=tier!=null?tier:(exists?e_secTier(name):null);
+  for(const t of state.traits){const s=secOf(t);if(s===d.orig||s===name){t.category=name===UNCAT?'':name;t.tier=finalTier;}}
+  sheet.id=name;d.orig=name;
+ }
+ sheet.dirty=false;sheet.isNew=false;e_commit();e_renderTable();e_renderSide();toast('saved');return true;
+}
+// chapters, threads and scenes: the same rules wherever they are saved (editor or plot page)
+function savePlotItem(k,d){
+ d.name=clean(d.name);
+ if(!d.name)return e_warn(`A ${k} needs a name.`);
+ if(k==='thread'){if(!/^#[0-9a-f]{6}$/i.test(d.color||''))d.color=nextThreadColor();}
+ d.threads=(d.threads||[]).filter(id=>IDX.thread.has(id));
+ const copy=JSON.parse(JSON.stringify(d));
+ if(k==='chapter'){const i=state.chapters.findIndex(c=>c.id===d.id);let item;if(i>=0){Object.assign(state.chapters[i],copy);item=state.chapters[i];}else{state.chapters.push(copy);item=copy;}placeAt(state.chapters,item,copy.order);}
+ else if(k==='thread'){const i=state.threads.findIndex(t=>t.id===d.id);if(i>=0)Object.assign(state.threads[i],copy);else state.threads.push(copy);
+  if(Array.isArray(d.inChapters)){for(const c of state.chapters){const has=(c.threads||[]).includes(d.id),want=d.inChapters.includes(c.id);if(want&&!has)c.threads=[...(c.threads||[]),d.id];if(!want&&has)c.threads=c.threads.filter(x=>x!==d.id);}delete (state.threads.find(t=>t.id===d.id)).inChapters;}}
+ else{const ch=IDX.chapter.get(d.chapter);if(!ch)return e_warn('Choose the chapter this scene belongs to.');
+  const i=state.scenes.findIndex(x=>x.id===d.id);let item;if(i>=0){Object.assign(state.scenes[i],copy);item=state.scenes[i];}else{state.scenes.push(copy);item=copy;}
+  placeAt(state.scenes.filter(x=>x.chapter===item.chapter),item,copy.order);
+  for(const t of item.threads)if(!(ch.threads||[]).includes(t))ch.threads=[...(ch.threads||[]),t];}
+ renumberPlot();return true;
+}
+function deletePlotItem(k,id){
+ if(k==='chapter'){state.chapters=state.chapters.filter(c=>c.id!==id);state.scenes=state.scenes.filter(x=>x.chapter!==id);}
+ else if(k==='thread'){state.threads=state.threads.filter(t=>t.id!==id);for(const c of state.chapters)c.threads=(c.threads||[]).filter(x=>x!==id);for(const x of state.scenes)x.threads=(x.threads||[]).filter(t=>t!==id);}
+ else state.scenes=state.scenes.filter(x=>x.id!==id);
+ renumberPlot();
+}
+function plotDeleteText(k,d){
+ if(k==='chapter'){const n=scenesOf(d.id).length;return `Delete the chapter <b>${esc(chName(d))}</b>?${n?` Its ${n} scene${n>1?'s go':' goes'} too.`:''}`;}
+ if(k==='thread'){const n=state.chapters.filter(c=>(c.threads||[]).includes(d.id)).length;return `Delete the thread <b>${esc(thName(d))}</b>?${n?` It is taken out of ${n} chapter${n>1?'s':''} and their scenes.`:''}`;}
+ return `Delete the scene <b>${esc(scName(d))}</b>?`;
+}
+async function e_deleteItem(){
+ const d=sheet.draft,k=sheet.kind;
+ if(sheet.isNew){sheet=null;e_renderTable();e_renderSide();return;}
+ let html;
+ if(k==='trait'){const n=state.characters.filter(c=>(c.traits||[]).includes(d.id)).length;html=`Delete the trait <b>${esc(d.label)}</b>?${n?` It is removed from ${n} character${n>1?'s':''}.`:''}`;}
+ else if(k==='character'){const n=state.relationships.filter(r=>r.from===d.id||r.to===d.id).length;html=`Delete <b>${esc(displayName(d))}</b>?${n?` Their ${n} relationship${n>1?'s':''} go too.`:''}`;}
+ else if(k==='relationship')html=`Delete the relationship <b>${esc(relName(d))}</b>?`;
+ else if(k==='chapter'||k==='thread'||k==='scene')html=plotDeleteText(k,d);
+ else html=`Dissolve the section <b>${esc(d.orig)}</b>? Its traits become “uncategorised”.`;
+ const v=await ask({title:k==='section'?'dissolve section':'delete '+k,html:html+' This cannot be undone.',buttons:[{label:'cancel',value:'no'},{label:k==='section'?'dissolve':'delete',value:'yes'}]});
+ if(v!=='yes')return;
+ if(k==='trait'){state.traits=state.traits.filter(t=>t.id!==d.id);for(const t of state.traits)t.opposes=(t.opposes||[]).filter(x=>x!==d.id);for(const c of state.characters)c.traits=(c.traits||[]).filter(x=>x!==d.id);}
+ else if(k==='character'){state.characters=state.characters.filter(c=>c.id!==d.id);state.relationships=state.relationships.filter(r=>r.from!==d.id&&r.to!==d.id);}
+ else if(k==='relationship')state.relationships=state.relationships.filter(r=>r.id!==d.id);
+ else if(k==='chapter'||k==='thread'||k==='scene')deletePlotItem(k,d.id);
+ else for(const t of state.traits)if(secOf(t)===d.orig){t.category='';t.tier=null;}
+ sheet=null;e_commit();e_renderTable();e_renderSide();toast('deleted');
+}
+
+/* ---------- side panel ---------- */
+// a thread typed by name or id; a new name creates the thread right away
+function threadFromText(raw){let t=IDX.thread.get(raw)||state.threads.find(x=>norm(x.name)===norm(raw));
+ if(!t){t={id:nextId('TH',state.threads),name:clean(raw),color:nextThreadColor(),summary:'',notes:''};state.threads.push(t);reindex();persist();e_fillLists();toast('new thread “'+t.name+'”');}
+ return t.id;}
+function e_chips(box,list,{resolve,label,onChange}){
+ const input=$('input',box);
+ const draw=()=>{$('.chips',box).innerHTML=list.map((v,i)=>`<span class="chip">${esc(label?label(v):v)}<button class="tbtn" data-i="${i}" title="remove">×</button></span>`).join('');$$('.chips .tbtn',box).forEach(b=>b.onclick=()=>{list.splice(+b.dataset.i,1);onChange();draw();});};
+ const add=()=>{const raw=clean(input.value.replace(/[;|]$/,''));if(!raw)return;const v=resolve?resolve(raw):raw;if(v==null){input.style.outline='1px solid #c00';return;}input.style.outline='';if(!list.some(x=>norm(x)===norm(v)))list.push(v);input.value='';onChange();draw();};
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===';'){e.preventDefault();add();}else if(e.key==='Backspace'&&!input.value&&list.length){list.pop();onChange();draw();}});
+ input.addEventListener('change',add);
+ draw();
+}
+const e_head=t=>`<div class="edit-head"><span class="sec-title">[${t}]</span><span class="edit-btns"><button class="tbtn" data-save>[save]</button><button class="tbtn" data-close>[close]</button></span></div>`;
+const e_foot=del=>`<div class="ed-foot"><span><button class="tbtn" data-save>[save]</button> <span class="dirty">${sheet.dirty?'(unsaved changes)':''}</span></span><button class="tbtn" data-del>[${del}]</button></div>`;
+function e_bind(el,obj,key,ev){el.value=obj[key]??'';el.addEventListener(ev||'input',()=>{obj[key]=el.value;e_dirty();});}
+function e_renderSide(){
+ const side=$('#side');
+ if(!sheet){
+  const tie=state.relationships.filter(r=>r.closeness!==0||r.dating).length;
+  side.innerHTML=`<div class="sec side-empty"><div class="sec-title" style="color:#000">[overview]</div>
+   <ul class="tree"><li>|</li><li>|— traits: <span class="val">${state.traits.length}</span></li><li>|</li><li>|— sections: <span class="val">${IDX.sections.length}</span></li><li>|</li><li>|— with country markers: <span class="val">${state.traits.filter(t=>(t.countries||[]).length).length}</span></li><li>|</li><li>|— with contradictions: <span class="val">${IDX.opp.size}</span></li><li>|</li><li>|— characters: <span class="val">${state.characters.length}</span></li><li>|</li><li>|— relationships: <span class="val">${state.relationships.length}</span> (${tie} not neutral)</li><li>|</li><li>|— chapters: <span class="val">${state.chapters.length}</span>, threads: <span class="val">${state.threads.length}</span>, scenes: <span class="val">${state.scenes.length}</span></li></ul>
+   <p>click a row to edit it${etab==='sections'?'':', or start a new one with [+ new]'}.</p></div>`;return;}
+ const d=sheet.draft,k=sheet.kind;
+ if(k==='trait'){
+  side.innerHTML=`<div class="sec">${e_head(sheet.isNew?'new trait':'trait '+esc(d.id))}
+  <div class="sub-title">text</div><textarea id="f-label" class="autogrow" style="min-height:44px"></textarea>
+  <div class="field"><label>section ${info('Which part of the profile this trait belongs to, from core (identity) to periphery (episodes and rumours). Pick “+ new section…” to start a new one.')}</label><select id="f-cat"><option value="">— no section —</option>${IDX.sections.filter(x=>x!==UNCAT).map(x=>`<option>${esc(x)}</option>`).join('')}<option value="__new">+ new section…</option></select></div>
+  <div class="field" id="f-catnew-f" hidden><label>new section</label><input id="f-catnew" placeholder="name of the new section" autocomplete="off"></div>
+  <div class="field"><label>tier</label><span class="muted small" id="f-tier"></span></div>
+  <div class="field"><label>countries ${info('Stereotype marker: countries, regions or unrecognised states this trait is associated with. Type and press enter.')}</label><div class="chipbox" id="f-cty"><span class="chips"></span><input list="geo-list" placeholder="type, then enter" autocomplete="off"></div></div>
+  <div class="field"><label>contradicts ${info('Logic marker: traits that cannot sensibly go together with this one. Start typing a trait’s text and pick it. Works both ways.')}</label><div class="chipbox" id="f-opp"><span class="chips"></span><input list="trait-list" placeholder="type a trait, then enter" autocomplete="off"></div></div>
+  <div class="sub-title"><span class="sec-title">[notes]</span></div><textarea id="f-notes" class="autogrow"></textarea>
+  ${sheet.isNew?'':`<div class="sub-title"><span class="sec-title">[used by]</span></div><div class="mini-list">${state.characters.filter(c=>(c.traits||[]).includes(d.id)).map(c=>`<div class="row-item" data-c="${esc(c.id)}"><span class="nm">${esc(displayName(c))}</span></div>`).join('')||'<span class="muted small">nobody yet</span>'}</div>`}
+  ${e_foot(sheet.isNew?'discard':'delete trait')}</div>`;
+  e_bind($('#f-label'),d,'label');autogrow($('#f-label'));e_bind($('#f-notes'),d,'notes');autogrow($('#f-notes'));
+  const showTier=()=>{const n=clean(d.category);const t=n?e_secTier(n):null;$('#f-tier').textContent=n?(t!=null?`${t} (change it in [sections])`:'new section, no tier yet: set it in [sections] after saving'):'—';};
+  const cat=$('#f-cat'),cn=$('#f-catnew');
+  if(d.category&&!IDX.sections.includes(d.category)){cat.value='__new';cn.value=d.category;$('#f-catnew-f').hidden=false;}else cat.value=d.category||'';
+  cat.addEventListener('change',()=>{const nw=cat.value==='__new';$('#f-catnew-f').hidden=!nw;d.category=nw?cn.value:cat.value;e_dirty();showTier();if(nw)cn.focus();});
+  cn.addEventListener('input',()=>{d.category=cn.value;e_dirty();showTier();});showTier();
+  d.countries=d.countries||[];e_chips($('#f-cty'),d.countries,{onChange:e_dirty});
+  e_chips($('#f-opp'),d.opposes,{onChange:e_dirty,label:id=>{const t=IDX.trait.get(id);return t?t.label.slice(0,50)+(t.label.length>50?'…':''):id;},resolve:raw=>{if(IDX.trait.has(raw))return raw;const t=state.traits.find(x=>norm(x.label)===norm(raw));return t?t.id:null;}});
+  $$('[data-c]',side).forEach(el=>el.onclick=()=>e_openItem('character',el.dataset.c));
+ }else if(k==='character'){
+  side.innerHTML=`<div class="sec">${e_head(sheet.isNew?'new character':'character '+esc(d.id))}
+  <div class="field"><label>name</label><input id="f-name" placeholder="No Name"></div>
+  <div class="field"><label>birth year</label><input id="f-birth" placeholder="—"></div>
+  <div class="field"><label>nationalities ${info('Countries, regions or unrecognised states. Type and press enter.')}</label><div class="chipbox" id="f-nat"><span class="chips"></span><input list="geo-list" placeholder="type, then enter" autocomplete="off"></div></div>
+  <div class="sub-title"><span class="sec-title">[profile]</span> <span class="muted" id="f-tc"></span></div>
+  <div class="dropzone" id="f-traits"></div>
+  <div class="bag-add"><input id="f-add" list="trait-list" placeholder="add a trait: type its text (the list shows section and use)" autocomplete="off"><button class="tbtn" id="f-add-btn">[+ add]</button></div>
+  <div class="sub-title"><span class="sec-title">[notes]</span></div><textarea id="f-notes" class="autogrow"></textarea>
+  ${sheet.isNew?'':`<div class="sub-title"><span class="sec-title">[relationships]</span></div><div class="mini-list">${state.relationships.filter(r=>r.from===d.id||r.to===d.id).map(r=>`<div class="row-item" data-r="${esc(r.id)}"><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="${ccolor(r.closeness)}" stroke-width="${r.dating?5:2}"/></svg><span class="nm">${esc(relName(r))}</span><span class="muted small">${fmtC(r.closeness)}${r.dating?' · dating':''}</span></div>`).join('')||'<span class="muted small">none</span>'}</div>`}
+  ${sheet.isNew||state.characters.length<2?'':`<div class="sub-title"><span class="sec-title">[fuse]</span> ${info('Merge another character into this one: traits, nationalities and relationships are combined. You choose which name stays.')}</div><div class="bag-add"><select id="f-fuse"><option value="">fuse with…</option>${state.characters.filter(c=>c.id!==d.id).map(c=>`<option value="${esc(c.id)}">${esc(displayName(c))} (${(c.traits||[]).length} traits)</option>`).join('')}</select><button class="tbtn" id="f-fuse-btn">[fuse]</button></div>`}
+  ${e_foot(sheet.isNew?'discard':'delete character')}</div>`;
+  const fb=$('#f-fuse-btn');if(fb)fb.onclick=()=>{const o=$('#f-fuse').value;if(o)fuseCharacters(d.id,o);};
+  e_bind($('#f-name'),d,'name');e_bind($('#f-birth'),d,'birth_year');e_bind($('#f-notes'),d,'notes');autogrow($('#f-notes'));
+  d.nationalities=d.nationalities||[];e_chips($('#f-nat'),d.nationalities,{onChange:e_dirty});
+  const drawT=()=>{
+   const ts=d.traits.map(id=>IDX.trait.get(id)).filter(Boolean);const by=new Map(IDX.sections.map(n=>[n,[]]));for(const t of ts)by.get(secOf(t)).push(t);
+   let h='';for(const [n,l] of by){if(IDX.sections.length>1)h+=`<div class="sect-h">${esc(n)}${l.length?` <span class="muted">(${l.length})</span>`:''}</div>`;h+=l.length?l.map(t=>`<div class="trait-item" data-id="${esc(t.id)}" style="cursor:default"><span class="txt">${esc(t.label)}</span><button class="tbtn" data-rm>[−]</button></div>`).join(''):'<div class="sect-empty">—</div>';}
+   $('#f-traits').innerHTML=h;$('#f-tc').textContent=`(${ts.length})`;
+   $$('[data-rm]',$('#f-traits')).forEach(b=>b.onclick=()=>{const id=b.closest('[data-id]').dataset.id;d.traits=d.traits.filter(x=>x!==id);e_dirty();drawT();});
+  };drawT();
+  const add=async()=>{const raw=clean($('#f-add').value);if(!raw)return;let t=IDX.trait.get(raw)||state.traits.find(x=>norm(x.label)===norm(raw));
+   if(!t){const a=await ask({title:'no section',html:`“${esc(raw)}” is not in the bag yet. Added from here it has no profile section and is filed under “${UNCAT}”. To give it a section, create it in [traits] → [+ new] instead.`,buttons:[{label:'cancel',value:'no'},{label:'add without section',value:'go'}]});if(a!=='go')return;
+    t={id:nextId('T',state.traits),label:raw,category:'',tier:null,countries:[],opposes:[],notes:''};state.traits.push(t);e_commit();toast('new trait added to the bag');}
+   if(!d.traits.includes(t.id))d.traits.push(t.id);$('#f-add').value='';e_dirty();drawT();};
+  $('#f-add-btn').onclick=add;$('#f-add').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add();}});
+  $$('[data-r]',side).forEach(el=>el.onclick=()=>e_openItem('relationship',el.dataset.r));
+ }else if(k==='relationship'){
+  const opts=sel=>state.characters.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(displayName(c))} (${esc(c.id)})</option>`).join('');
+  side.innerHTML=`<div class="sec">${e_head(sheet.isNew?'new relationship':'relationship '+esc(d.id))}
+  <div class="field"><label>between</label><select id="f-from">${opts(d.from)}</select></div>
+  <div class="field"><label>and</label><select id="f-to">${opts(d.to)}</select></div>
+  <div class="field"><label>name ${info('Optional: siblings, roommates, rivals, exes…')}</label><input id="f-label" placeholder="e.g. roommates"></div>
+  <div class="field"><label>closeness ${info('From −10 (hostile, red) through 0 (neutral, grey) to +10 (close, green). Neutral relationships do not count in network analysis.')}</label><input type="range" id="f-cl" min="-10" max="10" step="1"><span id="f-cl-v" style="width:34px;text-align:right"></span></div>
+  <div class="field"><label></label><svg width="100%" height="12" style="flex:1"><line id="f-sw" x1="2" y1="6" x2="98%" y2="6"/></svg></div>
+  <label class="check"><input type="checkbox" id="f-dating">dating ${info('Romantic or sexual relationship: a thick line on the network page.')}</label>
+  <div class="sub-title"><span class="sec-title">[notes]</span></div><textarea id="f-notes" class="autogrow"></textarea>
+  ${e_foot(sheet.isNew?'discard':'delete relationship')}</div>`;
+  $('#f-from').onchange=e=>{d.from=e.target.value;e_dirty();};$('#f-to').onchange=e=>{d.to=e.target.value;e_dirty();};
+  e_bind($('#f-label'),d,'label');e_bind($('#f-notes'),d,'notes');autogrow($('#f-notes'));
+  const sw=()=>{$('#f-cl-v').textContent=fmtC(+d.closeness);const l=$('#f-sw');l.setAttribute('stroke',ccolor(d.closeness));l.setAttribute('stroke-width',d.dating?6:2);};
+  const cl=$('#f-cl');cl.value=d.closeness;cl.oninput=()=>{d.closeness=+cl.value;e_dirty();sw();};
+  const dt=$('#f-dating');dt.checked=!!d.dating;dt.onchange=()=>{d.dating=dt.checked;e_dirty();sw();};sw();
+ }else if(k==='chapter'){
+  side.innerHTML=`<div class="sec">${e_head(sheet.isNew?'new chapter':'chapter '+esc(d.id))}
+  <div class="field"><label>name</label><input id="f-name" placeholder="name of the chapter"></div>
+  <div class="field"><label>position ${info('Its place in the row of chapters: 1 is the first. The others move up or down to make room.')}</label><input id="f-order" type="number" min="1" step="1" style="max-width:90px"></div>
+  <div class="field"><label>threads ${info('The threads that run through this chapter (shown on top of the chapter on the plot page). Type a thread’s name and press enter; a new name starts a new thread.')}</label><div class="chipbox" id="f-th"><span class="chips"></span><input list="thread-list" placeholder="type, then enter" autocomplete="off"></div></div>
+  <div class="sub-title"><span class="sec-title">[summary]</span></div><textarea id="f-sum" class="autogrow"></textarea>
+  <div class="sub-title"><span class="sec-title">[notes]</span></div><textarea id="f-notes" class="autogrow"></textarea>
+  ${sheet.isNew?'':`<div class="sub-title"><span class="sec-title">[scenes]</span></div><div class="mini-list">${scenesOf(d.id).map(x=>`<div class="row-item" data-s="${esc(x.id)}"><span class="swatch" style="height:12px;background:${threadBg(x.threads,0.6)}"></span><span class="nm">${x.order}. ${esc(scName(x))}</span></div>`).join('')||'<span class="muted small">no scenes yet</span>'}</div>`}
+  ${e_foot(sheet.isNew?'discard':'delete chapter')}</div>`;
+  e_bind($('#f-name'),d,'name');e_bind($('#f-order'),d,'order');e_bind($('#f-sum'),d,'summary');autogrow($('#f-sum'));e_bind($('#f-notes'),d,'notes');autogrow($('#f-notes'));
+  d.threads=d.threads||[];e_chips($('#f-th'),d.threads,{onChange:e_dirty,label:id=>thName(IDX.thread.get(id)),resolve:raw=>threadFromText(raw)});
+  $$('[data-s]',side).forEach(el=>el.onclick=()=>e_openItem('scene',el.dataset.s));
+ }else if(k==='thread'){
+  side.innerHTML=`<div class="sec">${e_head(sheet.isNew?'new thread':'thread '+esc(d.id))}
+  <div class="field"><label>name</label><input id="f-name" placeholder="name of the thread"></div>
+  <div class="field"><label>colour ${info('The thread’s line on the plot page, and the background of the scenes that support it.')}</label><input id="f-col" type="color" style="width:60px;height:26px;padding:0 2px"></div>
+  <div class="sub-title"><span class="sec-title">[summary]</span></div><textarea id="f-sum" class="autogrow"></textarea>
+  <div class="sub-title"><span class="sec-title">[notes]</span></div><textarea id="f-notes" class="autogrow"></textarea>
+  ${sheet.isNew?'':`<div class="sub-title"><span class="sec-title">[runs through]</span></div><div class="mini-list">${chaptersOrdered().filter(c=>(c.threads||[]).includes(d.id)).map(c=>`<div class="row-item" data-c="${esc(c.id)}"><span class="nm">${c.order}. ${esc(chName(c))}</span></div>`).join('')||'<span class="muted small">no chapter yet</span>'}</div>`}
+  ${e_foot(sheet.isNew?'discard':'delete thread')}</div>`;
+  e_bind($('#f-name'),d,'name');e_bind($('#f-col'),d,'color');e_bind($('#f-sum'),d,'summary');autogrow($('#f-sum'));e_bind($('#f-notes'),d,'notes');autogrow($('#f-notes'));
+  $$('[data-c]',side).forEach(el=>el.onclick=()=>e_openItem('chapter',el.dataset.c));
+ }else if(k==='scene'){
+  side.innerHTML=`<div class="sec" style="background:${threadBg(d.threads,0.14)}">${e_head(sheet.isNew?'new scene':'scene '+esc(d.id))}
+  <div class="field"><label>name</label><input id="f-name" placeholder="name of the scene"></div>
+  <div class="field"><label>chapter</label><select id="f-ch">${chaptersOrdered().map(c=>`<option value="${esc(c.id)}">${c.order}. ${esc(chName(c))}</option>`).join('')}</select></div>
+  <div class="field"><label>position ${info('Its place among the scenes of its chapter: 1 is the first.')}</label><input id="f-order" type="number" min="1" step="1" style="max-width:90px"></div>
+  <div class="field"><label>threads ${info('The threads this scene supports. Its background takes their colours. A thread added here also runs through the scene’s chapter.')}</label><div class="chipbox" id="f-th"><span class="chips"></span><input list="thread-list" placeholder="type, then enter" autocomplete="off"></div></div>
+  <div class="field"><label>where</label><input id="f-where" placeholder="place and time"></div>
+  <div class="sub-title"><span class="sec-title">[what happens]</span></div><textarea id="f-what" class="autogrow"></textarea>
+  <div class="sub-title"><span class="sec-title">[narration notes]</span></div><textarea id="f-nar" class="autogrow"></textarea>
+  <div class="sub-title"><span class="sec-title">[how it matters for the plot]</span></div><textarea id="f-mat" class="autogrow"></textarea>
+  <div class="sub-title"><span class="sec-title">[sources]</span></div><textarea id="f-src" class="autogrow"></textarea>
+  ${e_foot(sheet.isNew?'discard':'delete scene')}</div>`;
+  e_bind($('#f-name'),d,'name');e_bind($('#f-order'),d,'order');e_bind($('#f-where'),d,'where');
+  for(const [id,key] of [['f-what','what'],['f-nar','narration'],['f-mat','matters'],['f-src','sources']]){e_bind($('#'+id),d,key);autogrow($('#'+id));}
+  const ch=$('#f-ch');ch.value=d.chapter;ch.onchange=()=>{d.chapter=ch.value;d.order=scenesOf(ch.value).length+1;$('#f-order').value=d.order;e_dirty();};
+  d.threads=d.threads||[];e_chips($('#f-th'),d.threads,{onChange:()=>{e_dirty();$('#side .sec').style.background=threadBg(d.threads,0.14);},label:id=>thName(IDX.thread.get(id)),resolve:raw=>threadFromText(raw)});
+ }else{
+  const n=state.traits.filter(t=>secOf(t)===d.orig).length;
+  side.innerHTML=`<div class="sec">${e_head('section')}
+  <div class="field"><label>name</label><input id="f-name"></div>
+  <div class="field"><label>tier ${info('Its place from core (1) to periphery (higher). Sections are shown and drawn in this order; the core → periphery option on the network page uses it.')}</label><input id="f-tier" type="number" step="1" min="1" style="max-width:90px" placeholder="—"></div>
+  <p class="hint">${n} trait${n===1?'':'s'}. changes apply to all of them. renaming to an existing section merges the two.</p>
+  <div class="sub-title"><span class="sec-title">[traits in this section]</span></div>
+  <div class="mini-list" style="max-height:340px">${state.traits.filter(t=>secOf(t)===d.orig).map(t=>`<div class="row-item" data-t="${esc(t.id)}"><span class="nm">${esc(t.label)}</span></div>`).join('')}</div>
+  ${e_foot(d.orig===UNCAT?'—':'dissolve section')}</div>`;
+  e_bind($('#f-name'),d,'name');e_bind($('#f-tier'),d,'tier');
+  if(d.orig===UNCAT){$('[data-del]',side).disabled=true;$('#f-name').disabled=true;}
+  $$('[data-t]',side).forEach(el=>el.onclick=()=>e_openItem('trait',el.dataset.t));
+ }
+ $$('[data-save]',side).forEach(b=>b.onclick=()=>e_saveItem());
+ $$('[data-close]',side).forEach(b=>b.onclick=async()=>{if(await e_guard()){sheet=null;e_renderTable();e_renderSide();}});
+ const del=$('[data-del]',side);if(del)del.onclick=e_deleteItem;
+}
+
+/* ================= start ================= */
+restore();reindex();route();
+})();
+</script>
+</body>
+</html>
